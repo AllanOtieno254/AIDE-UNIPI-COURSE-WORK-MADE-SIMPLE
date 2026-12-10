@@ -1,0 +1,848 @@
+\documentclass[a4paper]{report}
+\usepackage{graphics}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+\usepackage[shortlabels]{enumitem}
+
+%\usepackage{tikz}
+%\usepackage{graphicx}
+%\usepackage{pstricks, pst-node, pst-plot, pst-coil}
+
+\setlength{\oddsidemargin}{-2cm}
+\setlength{\textwidth}{19.5cm}
+\setlength{\textheight}{27cm}
+\setlength{\topmargin}{-2.20cm}
+\setlength{\headheight}{-0.4cm}
+
+\pagestyle{myheadings}
+\markright{\textbf{Optimization Methods \& Game Theory (AY 2025/26)}
+           \hspace{2cm} $6^{th}$ Call -- 2026/07/02}
+
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\ps}[2]{\langle \, {#1} \,,\, {#2} \, \rangle }
+\newcommand{\abs}[1]{| \, {#1} \, |}
+\newcommand{\norm}[1]{\| \, {#1} \, \|}
+\newcommand{\sign}[1]{\mbox{sign}( \, {#1} \, )}
+\newcommand{\funcd}[3]{{#1}( \, {#2} \,,\, {#3} \, )}
+\newcommand{\ball}[2]{\mathcal{B}( \, {#1} \,,\, {#2} \, )}
+\newcommand{\ballp}[3]{\mathcal{B}_{#1}( \, {#2} \,,\, {#3} \, )}
+
+\newcommand{\ip}{\left\{\begin{array}{l}}
+\newcommand{\fp}{\end{array}\right.}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newif\ifsol
+% comment out next line for no solution
+\global\soltrue
+
+\newif\iflong
+
+\ifsol
+ % do not comment out next line!
+ \global\longtrue
+\else
+ % comment out next line for short version
+ %\global\longtrue
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\begin{document}
+
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{1)} Consider the constrained optimization problem (P)
+$$\begin{cases} \min \ x_1^2 +e^{x_1^2+x_2^2}  \cr
+2x_1 +x_2 \le 4 \cr
+-x_1 \le -1 \cr
+x\in\R^2\cr 
+\end{cases} 
+$$ 
+%
+%\smallskip
+\begin{enumerate}[(a)]
+\item Prove that (P) admits a global optimal solution;
+ \item Apply the penalty method with starting point $x^0=(3,2)$, $\eps^0=5$, $\tau =0.1$ and using $\max_{i=1,2,3} g_i(x) < 10^{-6}$ as stopping criterion, where $g_i$ denotes the i-th constraint. 
+How many iterations are needed by the algorithm? Write the vector $x$ and the value $\max_{i=1,2,3} g_i(x)$ found at the last three iterations. 
+ %
+ \item Is the obtained solution a global minimum of the given problem? Justify the answer.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+
+
+\smallskip
+\noindent
+(a) The objective function $f(x)$ is continuous and coercive and the feasible set $X$  is closed, so that (P) admits a global optimal solution.
+\vskip0.2cm
+
+(b)
+%$$Q=\begin{pmatrix} 6&1&0&2\cr 1&2&0&0\cr 0&0&4&2\cr 2&0&2&8\cr \end{pmatrix}\quad c^T=(-1,8,6,9)$$
+{\bf Matlab solution}
+%
+\begin{verbatim}
+global  A b eps;
+
+A = [2 1; -1 0 ];        %% data
+b = [ 4 ; -1];
+tau = 0.1 ;              %% parameters
+eps0 = 5 ;
+tolerance = 1e-6 ;
+eps = eps0;
+x = [3;2];
+iter = 1;
+
+SOL=[];
+
+while true
+    [x,pval] = fminunc(@p_eps,x);      
+    infeas = max(A*x-b);
+    
+    SOL=[SOL;iter,eps,x',infeas,pval];
+    
+    if infeas < tolerance
+            break
+    else
+          eps = tau*eps;
+          iter = iter + 1 ;
+    end
+end
+
+fprintf('\t iter \t eps \t x(1) \t x(2) \t max(Ax-b) \t pval \n');
+
+SOL
+
+function v= p_eps(x)               %% penalized function
+     global  A b eps;
+     v = x(1)^2 +exp(x(1)^2+x(2)^2) ;
+     for i = 1 : size(A,1)
+          v = v + (1/eps)*(max(0,A(i,:)*x-b(i)))^2 ;
+    end
+end
+
+\end{verbatim}
+\newpage
+\noindent
+We obtain the following solution:
+%
+\begin{verbatim}
+  iter  	 eps 	      x(1)       x(2)      max(Ax-b)     pval 
+
+SOL =
+ 7.0000    0.0000    1.0000   -0.0000    0.0000    3.7182
+ 8.0000    0.0000    1.0000   -0.0000    0.0000    3.7183
+ 9.0000    0.0000    1.0000   -0.0000    0.0000    3.7183
+   
+ 
+\end{verbatim}
+
+%
+The  iterations of the algorithm are 9 and the found solution is $x^*\approx(1,0)$ with optimal value $val(P)\approx 3.7183$. 
+
+
+\vskip0.2cm
+\noindent
+(c) The  point $x^*=(1,0)$ is a global minimum. In fact the objective function is   convex being the sum of two convex functions $f_1(x_1,x_2)=x_1^2$ and $f_2(x_1,x_2)= e^{x_1^2+x_2^2}$.
+In particular $f_2$ is convex being the composition of the convex nondecreasing function $e^y$ with  the convex function $y=x_1^2+x_2^2$.
+ The algorithm converges to a solution of the  KKT conditions associated with (P), that in the present case are sufficient for optimality.
+ The KKT conditions for (P) are given by
+ $$\begin{cases} 2x_1+2x_1e^{x_1^2+x_2^2}+2\lambda_1-\lambda_2 =0 \cr
+ 2x_2e^{x_1^2+x_2^2}+\lambda_1=0 \cr
+ \lambda_1(2x_1+x_2-4)=\lambda_2(-x_1+1)=0 \cr
+ 2x_1+x_2-4\le 0, \ -x_1+1\le 0, \cr
+ \lambda_1,\lambda_2, \ge 0 \cr
+ \end{cases}
+ $$
+ We obtain the solution $x^*=(1,0)$ with $\lambda=(0,2(1+e))$.
+ \fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\ifsol
+\else
+\newpage
+\phantom{foo}
+\fi
+\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+ \paragraph{2)} Consider a clustering problem  for the following  set of 18 patterns given by the columns of the matrix:
+{\small
+$$D=\left( \begin{array}{rrrrrrrrrrrrrrrrrrrr}
+    1        &   4.8  &   2.7   &   4.8   &  4.0 & 3.7 & 3.5  & 3.2 &1.8 & 2.4 &2.6& 6 & 5.2 & 7.7 & 7.2 & 8 & 6 & 5 \cr
+    8  &  7.3    & 6.3    & 8   & 6.7 &  5.1  & 7.8 & 5.7 & 6.5 & 6.2 & 7.2 & 8 & 7.5 &7 & 6.3&4&5&2.5 \cr     
+  \end{array}\right) $$     
+       
+       
+    }
+
+
+
+
+
+
+ 
+\begin{enumerate}[(a)]
+ \item Write the optimization model  with $2$-norm and $k=3$ clusters; 
+ %
+ \item Solve the  problem using the $k$-means algorithm with $k=3$ and starting from centroids $x^1=(5,3), x^2=(2,2), x^3=(4,4)$. Write explicitly the vector of the obtained centroids and the  value of the objective function;
+ %
+ \item Solve the  problem using the $k$-means algorithm with $k=3$ and starting from centroids $x^1=(1,6), x^2=(2,5), x^3=(3,3)$. Write explicitly the vector of the obtained centroids, the  value of the objective function and the clusters;
+ 
+ \item Is any of the solutions found at points (b) and (c) a global optimum? Justify the answer. 
+ 
+ 
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) Let $\ell=18$, $(p^i)^T$ be the $i$-th row of the matrix $D^T$, $i=1,..,\ell$, $k=3$ the  problem can be formulated by 
+\begin{align}
+\label{e:norm2}
+\ip
+\min\limits_x\ \sum\limits_{i=1}^\ell \ \min\limits_{j=1,\dots,k} \| p^i - x^j \|_2^2
+\\[4mm]
+x^j \in \R^2 \ \qquad \forall\ j = 1,\dots,k
+\fp
+\end{align}
+which is equivalent to
+\begin{align}
+\label{e:norm2s}
+	\left\{
+	\begin{array}{l}
+	\min\limits_{x,\alpha}\ f(x,\alpha):= \sum\limits_{i=1}^\ell \sum\limits_{j=1}^k \alpha_{ij} \| p^i - x^j \|_2^2 
+	\\[4mm]
+	\sum\limits_{j=1}^k \alpha_{ij} = 1 \quad \forall\ i = 1,\dots,\ell
+	\\
+	\alpha_{ij} \geq 0 \qquad \forall\ i = 1,\dots,\ell, \ j = 1,\dots,k
+	\\
+	x^j \in \R^2 \qquad  \forall\ j = 1,\dots,k.
+	\end{array}
+	\right.
+\end{align}
+
+provided that we look for an optimal solution with $\alpha\in\{0,1\}^{\ell\times k}$, which can be done by the $k$-means algorithm. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\vskip0.2cm
+\noindent
+%
+(b)-(d) {\bf Matlab solution}
+\begin{verbatim}
+
+data = [ 
+         1     8
+         4.8    7.3
+         2.7    6.3
+         4.8    8
+         4.0    6.7
+         3.7    5.1
+         3.5    7.8
+         3.2    5.7
+         1.8    6.5
+         2.4    6.2
+         2.6    7.2
+         6.0    8.0
+         5.2    7.5
+         7.7    7.0
+         7.2    6.3
+         8      4
+         6      5
+         5    2.5];
+
+l = size(data,1); % number of patterns
+
+k=3;
+
+InitialCentroids=[5,3;2,2;4,,4]; 
+ % InitialCentroids=[1,6;2,5;3,,3]; 
+    
+[x,cluster,v] = kmeans1(data,k,InitialCentroids)
+
+function [x,cluster,v] = kmeans1(data,k,InitialCentroids)
+
+l = size(data,1); % number of patterns
+
+x = InitialCentroids;
+
+cluster = zeros(l,1);                          % initialize clusters
+for i = 1 : l
+    d = inf;
+    for j = 1 : k
+        if norm(data(i,:)-x(j,:)) < d
+            d = norm(data(i,:)-x(j,:));
+            cluster(i) = j;
+        end
+    end
+end
+
+vold = 0;                                 % compute the objective function value
+for i = 1 : l
+    vold = vold + norm(data(i,:)-x(cluster(i),:))^2 ;
+end
+
+while true
+          for j = 1 : k                                      % update centroids
+        ind = find(cluster == j);
+        if isempty(ind)==0
+            x(j,:) = mean(data(ind,:),1);
+        end
+    end
+    
+    
+    for i = 1 : l                             % update clusters
+        d = inf;
+        for j = 1 : k
+            if norm(data(i,:)-x(j,:)) < d
+                d = norm(data(i,:)-x(j,:));
+                cluster(i) = j;
+            end
+        end
+    end
+
+    v = 0;                               % update objective function
+    for i = 1 : l
+        v = v + norm(data(i,:)-x(cluster(i),:))^2 ;
+    end
+    
+    if vold - v < 1e-5                        % stopping criterion
+        break
+    else
+        vold = v;
+    end 
+end
+end
+\end{verbatim}
+%
+In case (b) we obtain the  solution:
+%
+\begin{verbatim}
+x =
+
+    6.7800    4.9600         % centroids
+    2.0000    2.0000
+    3.5154    6.9462
+
+v =
+        54.6692                    % value of objective function
+\end{verbatim}
+%
+
+
+\vskip0.2cm
+\noindent
+In case (c) we obtain the  solution:
+%
+\begin{verbatim}
+
+x =
+
+    2.4857    6.4286
+    4.7167    7.5500
+    6.7800    4.9600
+
+
+cluster = 1    2    1    2    2    1    2    1    1    1    1    2    2    3    3    3    3    3        
+
+% The j-th component is the cluster assigned to pattern j
+     
+v =    34.5262
+
+\end{verbatim}
+\vskip0.2cm
+\noindent(d)  It is possible to improve the previous solutions, with a multistart approach. For example, starting  from centroids $x^1=(1,3), x^2=(2,2), x^3=(4,4)$, we obtain the solution
+\begin{verbatim}
+
+x =
+
+    2.7667    6.6111
+    6.3333    3.8333
+    5.9500    7.3500
+
+
+v=  32.1922
+
+cluster=    1    3    1    3    1    1    1    1    1    1    1    3    3    3    3    2    2    2
+     
+ \end{verbatim}
+
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+\phantom{foo}
+%\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+
+\paragraph{3)} Consider the following  multiobjective optimization problem (P):
+$$
+	\ip
+	\min\ ( x_1x_2,\ x_2^3 ) \\[2mm]
+	x_1 \ge 0 \\
+	x_2 \ge 0 \\
+	
+	\fp
+$$
+\begin{enumerate}[(a)]
+\item Is problem (P) convex?
+ \item Prove that (P) admits a Pareto  minimum point.
+ %
+ \item Find the set of  weak  Pareto minima.
+ %
+ \item Find the set of Pareto minima.
+ \item Does the problem admit an ideal solution?
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+(a) The problem is not convex since $f_1(x_1,x_2)=x_1x_2$ is not convex. Indeed its Hessian is $\begin{pmatrix} 0 &1\cr 1 & 0 \end{pmatrix}$, which is not positive semidefinite.
+\vskip0.2cm
+(b)-(e) Let $X:=\{(x_1,x_2):x_1\ge 0, x_2 \ge 0\}$. Consider the problem $\min_{x\in X} \ f_1(x_1,x_2)=x_1x_2$. It is easy to see that the set of the global optimal solutions is given by
+$$A:=\{(x_1,x_2):x_1= 0, x_2 \ge 0\} \cup B:=\{(x_1,x_2):x_1\ge 0, x_2 = 0\}$$
+Similarly the set of global optimal solutions of $\min_{x\in X} \ f_2(x_1,x_2)=x_2^3$
+is given by the set $B$. Then $B$ is the set of ideal minima of (P) that are also Pareto minima. Note that $A$ is a subset of weak Pareto minima.
+\vskip0.2cm
+(c)-(d)
+
+
+
+
+ Consider the scalarized 
+problem  ($P_{\alpha_1}$), where $0 \le \alpha_1 \le 1$, %(Note that we have already considered the cases $  \alpha_1=0, \alpha_1=1$). 
+ ($P_{\alpha_1}$) is defined by
+$$
+	\ip
+	\min\  \alpha_1x_1x_2 +(1-\alpha_1)x_2^3=: \psi_{\alpha_1}(x) \\
+	 x_1 \ge 0 \\
+	x_2 \ge 0 \\
+
+	\fp
+$$
+  ($P_{\alpha_1}$)  fulfils the Abadie constraints qualifications and  
+ the following KKT system  provides a necessary  condition for an optimal solution of ($P_{\alpha_1}$) and for a weak Pareto minimum of (P):
+
+$$\begin{cases} 
+\alpha_1x_2 -\lambda_1  =0 \cr
+\alpha_1 x_1   +3(1-\alpha_1)x_2^2 -\lambda_2  =0\cr
+\lambda_1(-x_1)=\lambda_2(-x_2)=0 \cr
+	-x_1 \le 0 \cr
+	-x_2 \le 0 \cr
+\lambda \ge 0 \cr
+ 0 \le \alpha_1 \le 1,   \cr
+ \end{cases}
+ $$
+%As previously observed, we limit to consider the case $0 < \alpha_1 < 1$.
+
+% For $\alpha_1 = 1$, the system becomes:
+ %$$\begin{cases} 
+%2 x_1 =\lambda  \cr
+%\lambda =0 \cr
+%-x_2+1 \le 0,  \cr
+ %\end{cases}
+%$$
+%and we obtain the set of points $\{(0,x_2), x_2\ge 1\}$ which are Weak Pareto minima.
+%\vskip0.2cm
+%For $0<\alpha_1 < 1$, the system becomes:
+%\begin{equation}\label{KT1}
+%\begin{cases} 
+ % \end{cases}
+%\end{equation}
+\fi
+
+Consider the cases that arises from the analysis of the multipliers $\lambda_1$, $\lambda_2$. We have the following cases:
+\vskip0.3cm
+I)  $\lambda_1 >0$, $\lambda_2 >0$. The KKT system has no solutions.
+\vskip0.3cm
+II)  $\lambda_1 >0$, $\lambda_2 =0$. The KKT system becomes
+
+$$\begin{cases} 
+x_1=0 \cr
+\alpha_1x_2=  \lambda_1 >0 \cr
+   3(1-\alpha_1)x_2^2   =0\cr
+\lambda_2(-x_2)=0 \cr
+	-x_2 \le 0 \cr
+	\lambda_2=0 \cr
+0 \le \alpha_1 \le 1,   \cr 
+ \end{cases}
+ $$
+with no solutions for $ 0 \le \alpha_1 < 1$. In fact in this case  we have $x_2=0$ which contradicts $\lambda_1>0$.
+For $\alpha_1=1$, we have $\lambda_1= x_2 >0$  and for $x$ we obtain the subset $A\setminus \{(0,0)\}$ that we have shown to be a subset of weak minima.
+\vskip0.5cm
+III) $\lambda_1 =0$, $\lambda_2 >0$. The KKT system becomes
+
+$$\begin{cases} 
+%\alpha_1x_2  =0 \cr
+\alpha_1 x_1    = \lambda_2  >0\cr
+x_2=0 \cr
+	-x_1 \le 0 \cr
+\lambda_1 = 0, \  \cr
+ 0 \le \alpha_1 \le 1,   \cr
+ \end{cases}
+ $$
+For $\alpha_1=0$, the previous system is impossible, since the first equation leads to $0=\lambda_2 > 0$.
+For $0< \alpha_1 \le 1$, we obtain $\lambda_2= \alpha_1 x_1$ with $x_1 >0$, which leads to the subset of points  $B\setminus \{(0,0)\}$ that we have shown to be a subset of ideal minima.
+\vskip0.2cm
+IV) $\lambda_1 =0$, $\lambda_2 =0$. The KKT system becomes
+
+$$\begin{cases} 
+\alpha_1x_2  =0 \cr
+\alpha_1 x_1   +3(1-\alpha_1)x_2^2 = 0\cr
+-x_2\le 0 \cr
+	-x_1 \le 0 \cr
+\lambda_1 = \lambda_2 = 0, \  \cr
+ 0 \le \alpha_1 \le 1,   \cr
+ \end{cases}
+ $$
+For $\alpha_1=0$, by the second equation we obtain $x_2=0$ and   the set of solutions   $B$, while  
+for $0< \alpha_1 \le 1$, we obtain the point $(x_1,x_2)=(0,0)$ that we have shown to be  ideal minima. 
+
+In conclusion:
+
+$$Weak \ Min (P) = A\cup B,\qquad  Min (P)= Ideal \ Min (P) = B$$
+
+
+
+
+\ifsol
+\bigskip
+%\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+
+
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+%\phantom{foo}
+%\newpage
+%\else
+%\bigskip
+%\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{4)} 
+
+Consider the following bimatrix game:
+$$
+	C_1 = \left(
+	\begin{array}{rr}
+	1 & 0   \\
+	 2 & 1 \\
+	 4& -1  \\
+	\end{array}
+	\right)
+	\qquad
+	C_2 = \left(
+	\begin{array}{rr}
+	2& 3 \\  5& 2 \\
+	2& 0 \\ 
+	\end{array}
+	\right)
+$$
+\begin{enumerate}[(a)]
+\item Find the strictly dominated strategies, if any,  and reduce the cost matrices accordingly.
+ \item Find  the set of pure strategies Nash equilibria, if any. 
+       Alternatively, show that no pure strategies Nash equilibrium exists.
+ %
+ \item Find a mixed strategies Nash equilibrium.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) Strategy 2 of Player 1 is dominated by Strategy 1, so that row 2 in the two matrices can be deleted. 
+%Now Strategy 3 of Player 2 is dominated by Strategy 1 and column 3 in the two matrices can be deleted.
+The reduced game is given by the matrices
+$$
+	C_1^R = \left(
+	\begin{array}{rr}
+	1 & 0  \\
+	4 & -1  \\
+	\end{array}
+	\right)
+	\qquad
+	C_2^R = \left(
+	\begin{array}{rr}
+	2& 3  \\
+	2& 0  \\
+	\end{array}
+	\right)
+$$
+Now, it is simple to show that (1,1) and (3,2)  are pure strategies Nash equilibria. Indeed, the minima on the columns of $C_1^R$, (i.e., 1 and -1), are obtained in correspondence of the minima on the rows
+of $C_2^R$, (i.e., 2 and 0)  and are related to the components $(1,1)$ and $(3,2)$ of the given matrices $C_1$ and $C_2$.
+% and , the possible couples of pure strategies Nash equilibria could be
+%$(2,1)$ and $(1,2)$, while considering Player 2 the pure strategies Nash equilibria could be $(1,1)$ and $(2,2)$. Since there are no common couples, no pure strategies Nash equilibria exist. 
+
+ This will also be shown in part (b) in the wider context of mixed strategies Nash equilibria.
+\vskip0.2cm\noindent 
+(b) Consider the reduced game obtained in (a).  The optimization problem associated with Player 1 is
+$$
+	\ip
+	\min\ (x_1,x_3) C_1^R(y_1,y_2)^T =  (x_1 +4x_3) y_1   -x_3 y_2 \\
+	x_1+x_3=1 \\
+	x_1, x_3 \ge 0
+	\fp
+	\equiv
+	\ip
+	\min\ (1- 4y_1)x_1 +5 y_1 -1  \\
+	0 \le x_1 \le 1
+	\fp \qquad{(P_1(y_1))}
+$$
+Then, the best response mapping associated with $P_1(y_1)$  is:
+$$
+	B_1(y_1) = 
+	\left\{
+	\begin{array}{cl}
+	    0 & \text{if $y_1 \in [0, 1/4)$} \\
+	\text{$[0,1]$} & \text{if $y_1=1/4$} \\
+	    1 & \text{if $y_1 \in (1/4,1]$}	
+	\end{array}
+	\right.
+$$
+Similarly, the optimization problem associated with Player 2 is
+$$
+	\ip
+	\min\ (x_1,x_3) C_2^R( y_1,y_2)^T =  (2x_1+2x_3)y_1 + 3x_1  y_2 \\
+	y_1+y_2=1 \\
+	y_1,y_2 \ge 0
+	\fp
+	\equiv
+	\ip
+	\min\ (2-3x_1)y_1 +3x_1  \\
+	0 \le y_1 \le 1
+	\fp \qquad (P_2(x_1))
+$$
+Then, the best response mapping associated with $P_2(x_1)$  is:
+$$
+	B_2(x_1) = 
+	\left\{
+	\begin{array}{cl}
+	    0 & \text{if $x_2 \in [0,2/3)$} \\
+	\text{$[0,1]$} & \text{if $x_1=2/3$} \\
+	    1 & \text{if $x_1 \in (2/3,1]$}	
+	\end{array}
+	\right.
+$$
+The couples $( x_1, y_1)$ such that $ x_1\in B_1( y_1)$ and $ y_1\in B_2( x_1)$ are   
+\begin{enumerate}
+\item   $x_1=0, y_1=0$,  
+
+\item  $ x_1=\frac{2}{3},  y_1=\frac{1}{4}$, 
+
+\item  $x_1=1, y_1=1$,
+\end{enumerate}
+so that, recalling that $x_2=0$, 
+\begin{itemize}
+\item   $(x_1,x_2,x_3)=(0,0,1), \quad (y_1,y_2)=( 0,1)$, is a pure strategies Nash equilibrium, 
+
+\item  $ (x_1,x_2,x_3)=(\frac{2}{3},0,\frac{1}{3}), \quad  (y_1,y_2)=(\frac{1}{4},\frac{3}{4})$, is a mixed strategies Nash equilibrium,
+
+\item  $(x_1,x_2,x_3)=(1,0,0), \quad (y_1,y_2)=(1,0)$, is a pure strategies Nash equilibrium. 
+\end{itemize}
+
+
+
+
+
+
+
+
+
+\smallskip
+\noindent
+
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+
+\phantom{foo}
+\fi
+
+\end{document}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+
+
+\
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%
+
+
+
+
+
+
+\vskip0.2cm
+\noindent {\bf Soluzione esercizio 3.} Il sistema di equazioni differenziali cercato \'e:
+$$\begin{cases} x'= 0.2x -0.02xy +0.2y   \cr y'= 0.02xy-  0.3y    \cr
+\end{cases}$$ 
+I punti di equilibrio sono soluzione del sistema:
+$$\begin{cases}  0.2x -0.02xy +0.2y =0  \cr   0.02xy-  0.3y  =0    \cr
+\end{cases}$$ 
+
+
+I punti di equilibrio del sistema sono: 
+%\`e:
+$$( x_1, y_1)=(0,0), \quad ( x_2, y_2)=(15,30 ).$$
+%Affinche' un punto di equilibrio  sia ammissibile per il problema deve essere $x\ge 0$ ed $y\ge 0$, da cui
+ %$(x_2,y_2)$ \`e l'unico punto di equilibrio di interesse. 
+
+Per quanto concerne lo studio della stabilit\`a, la matrice Jacobiana delle derivate parziali associata al sistema   \`e:
+$$A(x,y)=\begin{pmatrix} 0.2 -0.02y & - 0.02x +0.2 \cr 0.02y & 0.02x -0.3  \cr  
+\end{pmatrix}. $$
+Consideriamo il  punto $(x_1, y_1)=(0,0).$
+%Ponendo $k=10$ abbiamo
+%$$(x_2, y_2)=(50,5).$$
+$$A(x_1, y_1)=\begin{pmatrix} 0.2 & 0.2  \cr 0 & -0.3 \cr  
+\end{pmatrix}. $$
+Gli autovalori della matrice $A( x_1,y_1)$ sono %$\lambda=-\frac{1}{\alpha}\pm \sqrt{\frac{1}{{\alpha}^2}-1}$, 
+$\lambda_1 =0.2$, $\lambda_2 =-0.3$ 
+Essendo $\lambda_1>0$, il punto di equilibrio $( x_1, y_1)$    \`e instabile.
+
+Consideriamo il  punto $(x_2, y_2)=(15,30).$
+$$A(x_2, y_2)=\begin{pmatrix} -0.1 & -0.1  \cr 0.6 & 0 \cr  
+\end{pmatrix}. $$
+Gli autovalori della matrice $A(x_2, y_2)$ sono complessi con parte reale negativa $Re(\lambda)=-\frac{1}{20}$ per entrambi. 
+Pertanto il punto di equilibrio $( x_2, y_2)$    \`e  asintoticamente stabile e le due popolazioni $X$ ed $Y$ convergono rispettivamente a $15$ U e $30$ U nel lungo periodo, supposto
+$(x(0),y(0))$ sufficientemente vicino al punto di equilibrio $(15, 30)$.
+
+\vskip0.2cm
+
+\noindent {\bf Soluzione esercizio 4.}\\
+1) Utilizzando \texttt{ode45}, una soluzione possibile \`e
+\begin{verbatim}
+f = @(t, x) [0.2*x(1) - 0.02*x(1)*x(2) + 0.2*x(2); 0.02*x(1)*x(2) - 0.3*x(2)];
+[t, x] = ode45(f, [0,50], [50,50]);
+plot(t, x);
+\end{verbatim}
+Oppure, con il metodo di Eulero e $n=1000$ intervalli,
+\begin{verbatim}
+n = 1000;
+X = zeros(n+1, 1);
+Y = zeros(n+1, 1);
+t = zeros(n+1, 1);
+
+tempo_iniziale = 0;
+tempo_finale = 50;
+    
+t(1) = 0;
+X(1) = 50;
+Y(1) = 50;
+
+h = (tempo_finale - tempo_iniziale) / n;
+
+for i = 1:n
+    t(i+1) = t(i) + h;
+    X(i+1) = X(i) + h * ( 0.2*X(i) - 0.02*X(i)*Y(i) + 0.2*Y(i));
+    Y(i+1) = Y(i) + h * (0.02*X(i)*Y(i) - 0.3*Y(i));
+end
+plot(t, X, t, Y);
+\end{verbatim}
+
+\noindent
+2) e 3) 
+I valori calcolati con il primo metodo sono
+\begin{verbatim}
+>> x(end,:)
+ans =
+    15.0039   29.9917
+>> max(x(:,2))
+ans =
+    81.8009
+\end{verbatim}
+mentre con il secondo si ottiene
+\begin{verbatim}
+>> X(end), Y(end)
+ans =
+    15.0038
+ans =
+    29.9921
+>> max(Y)
+ans =
+    82.1891    
+\end{verbatim}
+I massimi si possono determinare anche scrivendo su schermo la matrice \verb!x! (o il vettore \verb!Y!) ed esaminando a mano i suoi elementi.
+
+\medskip
+
+I valori trovati sono, in entrambi i casi, molto vicini al punto di equilibrio $(15,30)$, e questo conferma il comportamento di convergenza previsto dalla teoria (punto di equilibrio stabile in $(15,30)$).
+

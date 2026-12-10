@@ -1,0 +1,772 @@
+\documentclass[a4paper]{report}
+\usepackage{graphics}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+\usepackage[shortlabels]{enumitem}
+
+%\usepackage{tikz}
+%\usepackage{graphicx}
+%\usepackage{pstricks, pst-node, pst-plot, pst-coil}
+
+\setlength{\oddsidemargin}{-2cm}
+\setlength{\textwidth}{19.5cm}
+\setlength{\textheight}{27cm}
+\setlength{\topmargin}{-2.20cm}
+\setlength{\headheight}{-0.4cm}
+
+\pagestyle{myheadings}
+\markright{\textbf{Optimization Methods \& Game Theory (AY 2025/26)}
+           \hspace{2cm} $5^{th}$ Call -- 2026/06/11}
+
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\ps}[2]{\langle \, {#1} \,,\, {#2} \, \rangle }
+\newcommand{\abs}[1]{| \, {#1} \, |}
+\newcommand{\norm}[1]{\| \, {#1} \, \|}
+\newcommand{\sign}[1]{\mbox{sign}( \, {#1} \, )}
+\newcommand{\funcd}[3]{{#1}( \, {#2} \,,\, {#3} \, )}
+\newcommand{\ball}[2]{\mathcal{B}( \, {#1} \,,\, {#2} \, )}
+\newcommand{\ballp}[3]{\mathcal{B}_{#1}( \, {#2} \,,\, {#3} \, )}
+
+\newcommand{\ip}{\left\{\begin{array}{l}}
+\newcommand{\fp}{\end{array}\right.}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newif\ifsol
+% comment out next line for no solution
+\global\soltrue
+
+\newif\iflong
+
+\ifsol
+ % do not comment out next line!
+ \global\longtrue
+\else
+ % comment out next line for short version
+ %\global\longtrue
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\begin{document}
+
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{1)} Consider the unconstrained optimization problem (P)
+$$\begin{cases} \min \ e^{x_1} +e^{x_1-x_2}  \cr
+x\in\R^2\cr 
+\end{cases} 
+$$ 
+%
+\begin{enumerate}[(a)]
+\item Is the problem convex? 
+% \item Prove that the problem admits a global minimum;
+ \item Apply the  gradient method with an inexact line search, setting $\bar t=1$,$\alpha=0.3$, $\gamma=0.7$, with starting point $x^0=(1,1)^T$ and using $\Vert\nabla f(x)\Vert < 10^{-4}$ as stopping criterion. How many iterations are needed by the algorithm? Write explicitly the vectors found at the last three iterations. 
+ %
+ \item Is the obtained solution a global minimum of the given problem? Justify the answer.
+ 
+ %\item Does the method admit global convergence? Justify the answer.
+
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+%Consequently, $f$ admits a unique global minimum point.
+
+\vskip0.2cm
+%(b) We notice that 
+%$$\nabla f(x_1,x_2)=\begin{pmatrix} 4x_1-x_2 + e^{x_1 +2x_2} \cr -x_1+2x_2 +2e^{x_1 +2x_2} \cr \end{pmatrix}$$
+(a) The objective function $f$ is convex since it is the sum of two convex functions $\psi_1$ and $\psi_2$. $\psi_1(x_1,x_2)=e^{x_1}$ is obviously convex while $\psi_2(x_1,x_2)=e^{x_1-x_2}$ is the composition of the convex function $e^y$ with the linear one $x_1-x_2$, so that the problem is convex.
+
+The gradient of $f$ is given by
+$$\nabla f(x)=(e^{x_1} +e^{x_1-x_2}, -e^{x_1-x_2})^T.$$
+%The hessian is
+ %$$H(x_1,x_2)=\begin{pmatrix} 2x_2^2&4x_1x_2-1\cr 4x_1x_2-1& 2x_1^2\cr  \end{pmatrix}$$
+%It is easy to see that for $x_1=0$ or for $x_2=0$, det $H(x_1,x_2)=-1<0$, so that $H(x_1,x_2)$ is not positive semidefinite on $\R^2$ and $f$ is not convex.
+\vskip0.2cm 
+
+
+
+(b) {\bf Matlab solution}
+%
+\begin{verbatim}
+
+alpha = 0.3;
+gamma = 0.7;
+tbar = 1;
+x0 = [1;1];
+tolerance = 10^(-4) ;
+
+
+X=[ ];
+
+ITER = 0 ;
+x = x0;
+
+while true
+    [v, g] = f(x);
+    
+    X=[X;ITER,x(1),x(2),v,norm(g)];
+    
+    % stopping criterion
+    if norm(g) < tolerance
+        break
+    end
+    
+    % search direction
+    d = -g;
+    
+    % Armijo inexact line search
+    t = tbar ;
+    while f(x+t*d) > v + alpha*g'*d*t
+        t = gamma*t ;
+    end
+        
+    % new point
+    x = x + t*d ;
+    ITER = ITER + 1 ;
+    
+end
+disp('optimal solution')
+x
+v
+norm(g)
+ITER
+
+function [v, g] = f(x) 
+
+v = exp(x(1))+exp(x(1)-x(2));
+
+g = [exp(x(1))+exp(x(1)-x(2));-exp(x(1)-x(2))];
+
+
+end
+
+%%%%%%%%%%%%%%%%%%%
+
+\end{verbatim}
+
+\noindent
+We obtain the following solution:
+%
+\begin{verbatim}
+
+x =
+
+   -9.2910
+    2.5147
+
+v =
+
+     9.9715e-05
+
+ITER =
+
+    9956
+\end{verbatim}
+
+In particular, the  gradient norm evaluated at the final point is:
+%
+\begin{verbatim}
+   9.9993e-05
+\end{verbatim}
+
+The  iterations of the algorithm are 9956. 
+\vskip0.2cm
+The vectors found at the last three iterations are:
+\begin{verbatim}
+
+1.0e+03 *
+
+   9.954000000000001  -0.009290783032630   0.002514655203862   0.000000099734638   0.000000100013535
+   9.955000000000000  -0.009290882767268   0.002514662667719   0.000000099724636   0.000000100003501
+   9.956000000000000  -0.009290982491904   0.002514670130776   0.000000099714636   0.000000099993469
+
+\end{verbatim}
+
+\vskip0.2cm\noindent
+(c) The found point $\bar x=(-9.2910,2.5147)$ is not a global minimum, of (P), indeed no point  fulfills the system $\nabla f(x_1,x_2)=0$.
+\vskip0.2cm\noindent
+%(d) Since the objective function is strongly convex then the gradient method with inexact line search is globally convergent. 
+\fi
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\smallskip
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\ifsol
+\else
+\newpage
+\phantom{foo}
+\fi
+\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{2)} Consider a binary classification problem with the  data sets $A$ and $B$ given by the row vectors of the matrices:
+\[
+ A = \begin{pmatrix} 9 & 1\cr  6 & 2\cr 7& 1\cr 1& 4.5\cr  10  & 1\cr   4 & 3\cr 3.8& 4\cr 2& 6\cr 2 & 3\cr
+           \end{pmatrix}
+ %
+ \quad,\quad  B = \begin{pmatrix} 1 & 2.5\cr  7.5& 2.5\cr 5&7\cr  6  & 9\cr 7 & 4\cr  8.3 & 3\cr 9.3& 3.4\cr 6.4& 5\cr 3.5 & 8\cr
+           \end{pmatrix}
+\]
+\begin{enumerate}[(a)]
+ \item Write the dual formulation of a linear SVM model with soft margin  with parameter $C=10$;
+ %
+ \item Solve the dual problem with parameter $C=10$ and find the optimal separating hyperpane. Write explicitly the vector of the optimal solution of the dual problem;
+ %
+ \item Find the misclassified points, if any, of the data sets $A$ and $B$  by means of the dual solution;
+ \item Classify the new point $(8,2)$.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) Let $(x^i)^T$ be the $i$-th row of the matrix $A$, for $i=1,..,9$ and of the matrix $B$ for $i=10,..,18$. For any point $x^i$, define the label:
+$$
+	y^i=
+	\begin{cases}
+	1  & \text{if $i=1,..,9$} \cr
+	-1 & \text{if $i=10,..,18$} \cr
+	\end{cases}
+$$
+The  dual formulation of the linear SVM with soft margin is
+%
+
+$$	\ip
+	\max\limits_{\lambda}\ -\dfrac{1}{2} \sum\limits_{i=1}^{18} \sum\limits_{j=1}^{18} y^i y^j (x^i)^T x^j \lambda_i \lambda_j + \sum\limits_{i=1}^{18} \lambda_i \\
+	\sum\limits_{i=1}^{18} \lambda_i y^i = 0 \\
+	0 \leq \lambda_i \leq 10 \qquad i = 1,\dots, 18
+	\fp
+$$
+
+
+\vskip0.2cm
+\noindent
+%
+(b) {\bf Matlab solution}
+\begin{verbatim}
+A = [........]; B = [........]; C=10; nA = size(A,1); nB = size(B,1);
+
+T = [A ; B];                        % training points
+y = [ones(nA,1) ; -ones(nB,1)];     % labels
+l = length(y);
+
+
+% define the problem
+Q = zeros(l,l);
+for i = 1 : l
+    for j = 1 : l
+        Q(i,j) = y(i)*y(j)*T(i,:)*T(j,:)' ;
+    end
+end
+
+
+
+
+
+% solve the problem
+
+[la,ov,exitflag,output,LA] = quadprog(Q,-ones(l,1),[],[],y',0,zeros(l,1),C*ones(l,1));
+
+% compute vector w
+wD = zeros(2,1);
+for i = 1 : l
+   wD = wD + la(i)*y(i)*T(i,:)'; 
+end
+
+% compute scalar b
+indpos = find(la > 10^(-3));
+ind = find(la(indpos) < C - 10^(-3));
+i = indpos(ind(1));
+bD = 1/y(i) - wD'*T(i,:)';
+
+% Compute the support vectors
+
+supp = find(la > 10^(-3));
+suppA = supp(supp <= nA);
+suppB = supp(supp > nA);
+
+% Compute the errors xi
+
+
+for i=1:l
+    if (la(i) > C-0.001 & la(i)< C+0.001) 
+        xi(i)= 1 - y(i)*(T(i,:)*wD +bD);
+    else xi(i)=0;
+    end
+end
+
+
+\end{verbatim}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+We obtain the dual optimal solution:
+
+\begin{verbatim}
+
+la =
+
+   10.0000
+    0.7002
+    0.0000
+    0.5385
+   10.0000
+    0.6694
+   10.0000
+   10.0000
+    0.0000
+   10.0000
+   10.0000
+    0.0000
+    0.0000
+   10.0000
+   10.0000
+    1.9081
+    0.0000
+    0.0000
+
+
+
+wD =
+
+   -0.3279
+   -0.6557
+
+
+    bD =
+
+    4.2787
+     \end{verbatim}
+%
+Let $\lambda^*$ be the optimal solution of the dual problem.
+The optimal hyperplane has equation $f(x)=wD^Tx +bD= -0.3279x_1-0.6557x_2+4.2787=0$.
+
+\vskip0.2cm
+
+\noindent
+(c) Consider the dual optimal solution $\lambda^*$, the related $b$ and consider the complementary slackness conditions that now become: 
+\begin{equation}\label{CC}
+	\ip
+	\lambda^*_i \left[ 1 - y^i f(x^i) - \xi^*_i \right] = 0, \ i=1,..,18 
+	\\[2mm]
+	(1-\lambda^*_i) \xi^*_i = 0, \ i=1,..,18
+	\fp
+\end{equation}
+%
+where $\xi^*_i$ are the errors associated with $x^i$, $i=1,..,18$.
+It follows that  a necessary condition for a point $x^i$ to be misclassified is that $\lambda^*_i=10$. We find that $\lambda^*_i=10$, for $i=1,5,7,8,10,11,14,15$.
+ The misclassified points are:  
+$$
+x^8=(2,6)\in A,\quad  x^{10}=(1,2.5)\in B, x^{11}=(7.5,2.5) \  \in B.
+$$
+whose errors $\xi^*_8=1.3115 $, $\xi^*_{10}=3.3115    $, $\xi^*_{11}=1.1803$ are greater than 1. Note that, in such a case, by \eqref{CC} we have:
+$$f(x^i)=1-\xi^*_i <0, \  for \  x^i=x^8\in A,\quad and \quad f(x^i)=\xi^*_i -1  > 0, \  for \  x^i=x^{10}, x^{11}\in B.$$
+The other points are not misclassified being their errors less than 1.
+   
+%Note that $x^{8},x^{18}$ are not misclassified being $f(x^8)=0.9575 > 0$,  $f(x^{18}) =-05822 < 0$, in fact in these cases,  we have  the errors $\xi^*_{8}<1, \xi^*_{18} < 1$.
+
+\vskip0.2cm
+
+
+\noindent(d) The new point $\bar x^T=(8,2)$ is labeled $1$, since $f(8,2)=  0.3443 >0$.
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+\phantom{foo}
+%\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+
+\paragraph{3)} Consider the following  multiobjective optimization problem ($P$):
+$$
+	\ip
+	\min\ (  -x_2^2, \ x_2^2 -x_1) \\[2mm]
+	-x_1 +x_2\le 0 \\
+	 x_1  \le 1 \\
+	 x\in\R^2
+	\fp
+$$
+\begin{enumerate}[(a)]
+\item Is the given problem ($P$) convex?
+ \item Prove that ($P$) admits a  Pareto  minimum point.
+ %%
+%\item Find the set of weak Pareto minima.
+ \item Find a suitable subset  of Pareto minima.
+\item Find the ideal minima if any.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+(a) 
+ The problem is  not convex, since the objective function $f_1(x_1,x_2) =-x_2^2$ is not  convex.
+ % and the constraint functions are convex. 
+
+
+%with $0\le \alpha_1\le 1$ and for every $0<\alpha_1 < 1$ we obtain a Pareto minimum. Note that in this last case the objective function $\psi_{\alpha_1}(x)$ of $P_{\alpha_1}$ is strongly convex
+%so that $P_{\alpha_1}$ admits a unique global solution for every $0<\alpha_1 < 1$, which is a Pareto minimum.
+\vskip0.2cm
+(b) Since the function $f_2$ admits the unique minimum point $(1,0)$ on the feasible set $X:=\{(x_1,x_2):  -x_1+x_2 \le 0, \
+	 x_1\le 1\} $, then $(1,0)$ is a Pareto minimum for (P).
+
+
+ (c)   Consider the scalarized 
+problem  ($P_{\alpha_1}$), where $0\le \alpha_1 \le 1$, i.e.
+$$
+	\ip
+	\min\  \alpha_1( -x_2^2) +(1-\alpha_1)(x_2^2 -x_1)=: \psi_{\alpha_1}(x) \\
+	 -x_1+x_2 \le 0 \\
+	 x_1\le 1 \\
+
+	\fp
+$$
+We have that $\nabla\psi_{\alpha_1}(x)=(\alpha_1-1, 2(1-2\alpha_1)x_2)$  
+ and the Hessian matrix of $\psi_{\alpha_1}(x)$ is given by 
+ $$H=\begin{pmatrix}0&0\cr 0& 2(1-2\alpha_1)\end{pmatrix} $$
+% It is possible to show that the objective function of  ($P_{\alpha_1}$) is coercive on the feasible set $X:=\{x\in\R^3: x_1-x_3 \le 0 \ 
+%	 -x_1\le -1 \} $,  for every $0<\alpha_1 < 1$ , so that we obtain that  a Pareto minimum exists.  
+Then (P) is convex for $0\le\alpha_1\le \frac{1}{2}$ since in such a case $H$ is positive semidefinite and the constraints are linear.
+
+
+	 Consider  the KKT conditions for  ($P_{\alpha_1}$) which is convex, differentiable and fulfils the Abadie constraints qualifications. 
+ Therefore, $0\le\alpha_1\le \frac{1}{2}$ the following KKT system  provides a necessary and sufficient condition for an optimal solution of ($P_{\alpha_1}$), while it is only necessary for $\frac{1}{2}<\alpha_1\le 1$:
+
+\begin{equation}\label{KKT}
+\begin{cases} 
+-1 +\alpha_1 -\lambda_1 +\lambda_2 =0 \cr
+2(1-2\alpha_1)x_2 +\lambda_1  =0 \cr
+\lambda_1(-x_1+x_2)=0 \cr
+\lambda_2(x_1-1)=0 \cr
+-x_1+x_2 \le 0, x_1\le 1 \cr
+ \lambda_i \ge 0, \ i=1,2 \cr
+ 0\le \alpha_1\le 1,   \cr
+ \end{cases}
+\end{equation}
+
+Let us consider the four cases that arise from the fact that the multipliers $\lambda_i$, $i=1,2$, may be different from zero or not.
+\vskip0.2cm
+I) $\lambda_1\ne 0$, $\lambda_2\ne 0$. The  KKT system becomes:
+\begin{equation}\label{KKT1}
+\begin{cases} 
+-1 +\alpha_1 -\lambda_1 +\lambda_2 =0 \cr
+2(1-2\alpha_1) +\lambda_1  =0 \cr
+x_2=1 \cr
+x_1=1 \cr
+%-x_1+x_2 \le 0, x_1\le 1 \cr
+ \lambda_i > 0, \ i=1,2 \cr
+ 0\le \alpha_1\le 1,   \cr
+ \end{cases}
+\end{equation}
+Then 
+$$\begin{cases} 
+\lambda_2 = 1 -\alpha_1 +\lambda_1=  3\alpha_1 -1 > 0 \cr
+2(2\alpha_1-1) =\lambda_1  > 0 \cr
+x_2=1 \cr
+x_1=1 \cr
+%-x_1+x_2 \le 0, x_1\le 1 \cr
+ 0\le \alpha_1\le 1,   \cr
+ \end{cases}
+$$
+which implies $\bar x=(1,1), \quad  \frac{1}{2} <\alpha_1 \le 1$.  
+\vskip0.2cm
+II) $\lambda_1\ne 0$, $\lambda_2 = 0$. The  KKT system becomes:
+
+$$\begin{cases} 
+\lambda_1  = -1 +\alpha_1 > 0 \cr
+ \lambda_1  = -2(1-2\alpha_1)x_2 \ge 0\cr
+-x_1+x_2=0 \cr
+ x_1\le 1, \ \lambda_2=0 \cr
+ 0\le \alpha_1\le 1,   \cr
+ \end{cases}
+$$
+
+
+In particular, notice that  $\alpha_1 >1$ , by the first equation and $\lambda_1>0$, so that the previous system is impossible.
+
+\vskip0.2cm
+III) $\lambda_1 = 0$, $\lambda_2 \ne 0$. The  KKT system becomes:
+$$
+\begin{cases} 
+  \lambda_2 = 1 -\alpha_1 >0 \cr
+2(1-2\alpha_1)x_2  =0 \cr
+x_1=1 \cr
+-x_1+x_2 \le 0, \lambda_1=0 \cr
+ 0\le \alpha_1\le 1,   \cr
+ \end{cases} 
+ $$
+
+
+	 
+with solutions $x_1=1$, $x_2=0$, $\lambda_1=0$, $\lambda_2 = 1 -\alpha_1$, for $0 < \alpha_1\le 1$, or $\{(x_1,x_2): x_1=1, x_2\le 1\}$, $\lambda_1=0$, $\lambda_2=\frac{1}{2}$, for $\alpha_1=\frac{1}{2}$,
+ which lead to Pareto minima for ($P$).
+\vskip0.2cm
+IV) $\lambda_1 = 0$, $\lambda_2 = 0$. The  KKT system becomes:
+
+$$
+\begin{cases} 
+\alpha_1 =1 \cr
+x_2 =0 \cr
+0\le x_1\le 1 \cr
+ \lambda_i = 0, \ i=1,2 \cr
+ \end{cases}
+$$
+We have already shown that $(1,0)$ is a Pareto minimum for (P). We note that all the points $\{(\bar x_1,\bar x_2): 0\le \bar x_1<1, \bar x_2 =0\}$ cannot be Pareto minima, since for such points: $f_1(\bar x_1,\bar x_2)=0=f_1(1,0)$ while 
+ $f_2(\bar x_1,\bar x_2)=-\bar x_1> -1 =f_2(1,0)$. 
+ 
+
+
+
+  
+
+Therefore $(1,0)$ fulfills  the system:
+$$\begin{cases} f_1(\bar x_1,\bar x_2) - f_1(x_1,x_2) \ge 0 \cr f_2(\bar x_1,\bar x_2) - f_2(x_1,x_2) > 0 \cr \end{cases} $$
+ which proves that $\{(\bar x_1,\bar x_2): 0\le \bar x_1<1, \bar x_2 =0\}$ are not Pareto minima.
+ \vskip0.2cm
+ In conclusion:
+
+$$Min(P)\supseteq \{(x_1,x_2): x_1=1, x_2\le 1\}$$ 
+%and 
+%$$WMin(P)=\{(x_1,x_2,x_3):x_1 =  1, \ x_2=0, \ x_3 \ge1, \} \bigcup  \{(x_1,x_2,x_3):x_1 =  1, \ x_2=\frac{3\alpha_1}{2(1-\alpha_1)}, \ x_3 =1, 0<\alpha_1<1 \}$$
+(d) No ideal minima exist since $f_1$ is unbounded from below on the feasible set $X$.
+
+
+
+\ifsol
+\bigskip
+%\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+
+
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+\phantom{foo}
+%\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{4)} 
+
+Consider the following matrix game:
+$$
+	C = \left(
+	\begin{array}{rrrr}
+	1&0&2 & 1  \\
+	4&1 & 2 &2 \\ 
+	1&-1 & 1 &1 \\ 
+	\end{array}
+	\right)
+	$$
+\begin{enumerate}[(a)]
+\item Find the strictly dominated strategies, if any, and reduce the cost matrix accordingly.
+ \item Find  the set of pure strategies Nash equilibria, if any. 
+       Alternatively, show that no pure strategies Nash equilibrium exists.
+ %
+ \item Find the optimal costs of Player 1 and Player 2.
+ 
+ \item Find a mixed strategies Nash equilibrium.
+% \item Is the found mixed strategies Nash equilibrium unique? Justify the answer.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) Strategy 2 of Player 2 is dominated by strategy 3 and strategy 2 of Player 1 is dominated by strategy 3. 
+The reduced matrix is
+$$C_R=\begin{pmatrix} 1& 2&1\cr 1& 1 &1 \end{pmatrix}$$
+%No strictly dominated strategy exists since no row is strictly (componentwise) greater than another and no columns is strictly (componentwise) minor than another. 
+
+\vskip0.2cm\noindent 
+(b)-(c) We observe that $c_{11}, c_{31}, c_{32},  c_{33}, c_{14}$, and $c_{34}$ are  the minima on the  columns  of the matrix  $C$, while $c_{13},  c_{21},   c_{31}, c_{33}, c_{34}$ are the  maxima on the  rows. 
+%Indeed, the minima on the columns of $C_1^R$, (i.e., 0 and -1), are obtained in correspondence of the minima on the rows
+%of $C_2^R$, (i.e., 1 and 1)  and are related to the components $(1,2)$ $(2,3)$ of the given matrices $C_1$ and $C_2$.
+% and , the possible couples of pure strategies Nash equilibria could be
+%$(2,1)$ and $(1,2)$, while considering Player 2 the pure strategies Nash equilibria could be $(1,1)$ and $(2,2)$. 
+The common couples refer  to the pure strategies Nash equilibria (3,1), (3,3) and (3,4). 
+
+The optimal cost of Player 1 is 1, while the optimal cost of Player 2 is $-1$.
+ %This will also be shown in part (b) in the wider context of mixed strategies Nash equilibria.
+\vskip0.2cm\noindent 
+
+(d) Consider the linear problem related to Player 2, namely
+
+\begin{equation}\label{P3}
+	\ip
+	\max\ w \\
+	w\le y_1 +2y_3 +y_4 \\  
+	w\le  4y_1 +y_2 +2y_3 +2y_4 \\  
+	w\le y_1 -y_2 +y_3 +y_4 \\  
+	y_1+y_2+y_3 +y_4=1 \\
+	y \ge 0
+	\fp
+	\end{equation}
+
+Since (3,1) and (3,3) are pure strategies Nash equilibria, then there exist two optimal solutions $(\bar y,\bar w)$ and $(\hat y,\hat w)$ of \eqref{P3} with
+$$\bar y=(1,0,0,0),\quad \hat y=(0,0,1,0) \textrm{ and }  \bar w=\hat w.$$
+Note that $\bar w=\hat w=1$.
+Since \eqref{P3} is a linear problem, then any convex combination of $(\bar y,\bar w)$ and $(\hat y,\hat w)$ is an optimal solution of \eqref{P3}. It follows that
+$$   x= (0,0,1), \quad y(\alpha)= \alpha (1,0,0,0)+ (1-\alpha) (0,0,1,0),$$ 
+is a mixed strategies Nash equilibrium for every $\alpha\in (0,1)$. For example, for $\alpha=\frac{1}{2}$, we obtain that 
+$$   x= (0,0,1), \quad y = (\frac{1}{2},0,\frac{1}{2},0)$$ 
+ is a mixed strategies Nash equilibrium.
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+%\newpage
+\phantom{foo}
+\fi
+
+\end{document}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+
+
+\
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%
+
+ The optimization problem associated with Player 1 is
+\begin{equation}\label{P1}
+	\ip
+	\min\ v \\
+	v\ge 3x_2 -2x_3 \\  
+	v\ge -x_1 +2x_2+4x_3 \\  
+	v\ge 2x_1 -x_2 +3x_3 \\  
+	v\ge 4x_1+5x_2+x_3 \\  
+	
+	x_1+x_2+x_3=1 \\
+	x \ge 0
+	\fp
+	\end{equation}
+	The previous problem can be solved by Matlab.
+	\vskip0.2cm
+	{\bf Matlab solution}
+	\vskip0.2cm
+\begin{verbatim}
+C=[0,-1,2,4; 3 2 -1 5; -2 4 5 1 ]
+
+m = size(C,1);
+n = size(C,2);
+c=[zeros(m,1);1];
+A= [C', -ones(n,1)]; b=zeros(n,1); Aeq=[ones(1,m),0]; beq=1;
+lb= [zeros(m,1);-inf]; ub=[ ];
+[sol,Val,exitflag,output,lambda] = linprog(c, A,b, Aeq, beq, lb, ub);
+x = sol(1:m)
+y = lambda.ineqlin
+
+\end{verbatim}
+
+
+By exploiting the complementarity conditions for problem \eqref{P1}, all the optimal solutions of  \eqref{P1} solve the system 
+\begin{equation}\label{P2}
+	\ip
+	
+	v\ge 3x_2 -2x_3 \\  
+	v = -x_1 +2x_2+4x_3 \\  
+	v= 2x_1 -x_2 +3x_3 \\  
+	v = 4x_1+5x_2+x_3 \\  
+	x_1+x_2+x_3=1 \\
+	v=2.3 \\
+	x \ge 0
+	\fp
+	\end{equation}
+that can be shown to have the unique solution $(\bar x,\bar v)$.
+
+
+
+

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <style>
+            body {
+                font-size:1em;
+                margin:0;
+                padding:0;
+            }
+            h1 {
+                font: bold 2.5em Helvetica, sans-serif;
+                text-align: center;
+                margin:.5em;
+            }
+            ol {
+                color: #ccc;
+                list-style-type: none;
+            }
+            ol li {
+                position: relative;
+                font: bold italic 52px/1.5 Helvetica, Verdana, sans-serif;
+                margin-bottom: 20px;
+            }
+            li p {
+                font: 30px/1.5 Helvetica, sans-serif;
+                padding-left: 70px;
+                color: #555;
+                margin-bottom: 60px;
+            }
+            span {
+                position: absolute;
+            }
+        </style>
+
+        <title>Lab Session 2</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <H1>Lab Session 2 - Exercises</H1>
+        <br>
+
+        <ol>
+            <li><span>1</span><p>Write a function <em>take/2</em> that, given an
+            integer and a list, returns the list element at the position 
+            indicated by the first parameter.<br>
+            BTW: the function <em>lists:nth/2</em> in the standard Erlang 
+            library serves exactly this purpose.</p>
+            </li>
+            
+            <li><span>2</span><p>Implement the function <em>reverse/1</em> that
+            takes a list and returns it reversed: <br>
+            e.g.<em>reverse([1,2,3])</em> gives <em>[3,2,1]</em>.
+            </p>
+            </li>
+            
+            <li><span>3</span><p>Implement a function that returns the maximum
+            element of a list of numbers passed as argument.<br> 
+            Possibly, develop one version using "case" and another using "if".
+            </p>
+            </li>
+            
+            <li><span>4</span><p>Implement the function <em>splitter/1</em>
+            that takes a list of integers and separates its elements in two 
+            lists, one with its even elements, and the other with the odd 
+            elements.<br> 
+            It must return a tuple with both the calculated lists.<br>
+            Optionally, write a generalized version <em>splitter/2</em> that 
+            takes also a predicate as parameter, and splits the elements 
+            according to the predicate outcome; it corresponds to the standard 
+            library function <em>lists:partition/2</em>.</p>
+            </li>
+            
+            <li><span>5</span><p>Write a function that, given a list of numbers,
+            returns a list with values that correspond to half of values in 
+            the input list.<br>
+            Develop it as a plain recursive solution, then a solution based on a 
+            list comprehension. 
+            Possibly, develop yet another one that makes use of 
+            <em>lists:map/2</em>.</p>
+            
+            <li><span>6</span><p>Write a function that, given a mathematical
+            function R -> R, returns a function that approximates 
+            its derivative.</p>
+            
+        </ol>
+    </body>
+</html>

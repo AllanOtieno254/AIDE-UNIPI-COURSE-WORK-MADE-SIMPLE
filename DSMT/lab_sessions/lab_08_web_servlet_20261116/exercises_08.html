@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <style type="text/css">
+            body {
+                font-size:1em;
+                margin:0;
+                padding:0;
+            }
+            h1 {
+                font: bold 2.5em Helvetica, sans-serif;
+                text-align: center;
+                margin:.5em;
+            }
+            ol {
+                color: #ccc;
+                list-style-type: none;
+            }
+            ol li {
+                position: relative;
+                font: bold italic 52px/1.5 Helvetica, Verdana, sans-serif;
+                margin-bottom: 20px;
+            }
+            li p {
+                font: 30px/1.5 Helvetica, sans-serif;
+                padding-left: 70px;
+                color: #555;
+                margin-bottom: 60px;
+            }
+            span {
+                position: absolute;
+            }
+        </style>
+
+        <title>Lab Session 8</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <H1>Lab Session 8 - Exercises <br>(Web apps and basic servlets)</H1>
+        <br>
+
+        <ol>
+            <li><span>1</span><p>Create a subdirectory under the "webapps" folder of your Tomcat installation
+                and name it "myfirstpage" (i.e., <code>&lt;CATALINA_HOME&gt;/webapps/myfirstpage/</verbatim></code>).
+                    Insert in such directory an html file "index.html", with any content you want
+                    (a simple <code>&lt;h1&gt;Hello World!&lt;/h1&gt;</code> is enough).<br>
+                    Start Tomcat and check the result in your browser at <code>localhost:8080/myfirstpage/</code>
+            </p>
+            </li>
+            <li><span>2</span><p>Create a project in your IDE (e.g, Intellij IDEA) for a web application,
+                <!--possibly with the default directory structure expected by Maven plugins.
+                Add Maven support to the project.--> Possibly, try to deploy it from the IDE.
+                <br>
+                Modify the default servlet class by making it read the "name" parameter of the incoming HTTP request,
+                showing a message "Hello, " followed by the value of the parameter. If such an attribute doesn't exist,
+                write "Hello, Anonymous!".
+                The web application must be named "myfirstwebapp" - this shoud be specified in the deployment procedure.<br>
+                Any path after the context path must be mapped onto this servlet.
+                Run the web application and test it with the following URL: <br>
+                <code>localhost:8080/myfirstwebapp/whatever/path/?name=Bob</code>
+
+                </p>
+            </li>
+
+            <li><span>3</span><p>Modify the previous application by adding a default home page asking for the name
+                of the client; upon submission of the html form content, the servlet previously developed
+                should be called.</p>
+            </li>
+
+            <li><span>4</span><p>Modify the servlet of the previous application by making it uncover all the names used
+                so far by the same client in calling the application within the same session.<br>
+                Now, the "conversational state" must be kept in the "session object".<br>
+                Moreover, the home page should indicate if a session is already active or not.<br>
+                Possibly, in the home page, add a button to invalidate the current session.
+            </li>
+            
+        </ol>
+    </body>
+</html>

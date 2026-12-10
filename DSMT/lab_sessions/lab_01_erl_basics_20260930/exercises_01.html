@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <style type="text/css">
+            body {
+                font-size:1em;
+                margin:0;
+                padding:0;
+            }
+            h1 {
+                font: bold 2.5em Helvetica, sans-serif;
+                text-align: center;
+                margin:.5em;
+            }
+            ol {
+                color: #ccc;
+                list-style-type: none;
+            }
+            ol li {
+                position: relative;
+                font: bold italic 52px/1.5 Helvetica, Verdana, sans-serif;
+                margin-bottom: 20px;
+            }
+            li p {
+                font: 30px/1.5 Helvetica, sans-serif;
+                padding-left: 70px;
+                color: #555;
+                margin-bottom: 60px;
+            }
+            span {
+                position: absolute;
+            }
+        </style>
+
+        <title>Lab Session 1</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <H1>Lab Session 1 - Exercises</H1>
+        <br>
+
+        <ol>
+            <li><span>1</span><p>Write an Erlang module named "l01" with a
+            function <em>hello/0</em> that prints on the screen the sentence 
+            "Hello World!" using the function <em>io:format/1</em>. <br>
+            Compile the module from the shell and call the developed function.
+            </p>
+            </li>
+            
+            <li><span>2</span><p>In the developed module, insert another 
+            function <em>hello/1</em> that takes a string as argument and 
+            prints on the screen "Hello", followed by the passed string. 
+            Use the function for formatted print <em>io:format/2</em>; 
+            the placeholder for strings in the template string is "~s".<br> 
+            Test it from the shell.</p>
+            </li>
+            
+            <li><span>3</span><p>Add another function <em>hello/2</em> that 
+            behaves like the previous one, but prints the sentence on the 
+            screen as many times as indicated by the last argument.</p>
+            </li>
+
+            <li><span>4</span><p>Write the function <em>rsum/1</em> that, given 
+            a list of numbers, returns their sum, computed recursively.<br>
+            For the sake of performance, it must be implemented using tail 
+            recursion.</p>
+            </li>
+
+            <li><span>5</span><p>Write the function <em>firstn/1</em> that, given an
+                integer number, returns a list containing the sequence of integers
+                from 1 up to the argument (included).<br>
+                e.g., <em>firstn(5)</em> gives <em>[1,2,3,4,5]</em>.
+                <br>
+                Note: the concatenation of two lists can be obtained by the
+                operator "++".<br>
+                As an additional request, write another function that returns a list
+                with the first <em>n</em> square numbers.</p>
+            </li>
+            
+        </ol>
+    </body>
+</html>

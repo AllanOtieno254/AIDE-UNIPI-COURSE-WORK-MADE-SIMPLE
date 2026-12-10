@@ -1,0 +1,926 @@
+\documentclass[a4paper]{report}
+\usepackage{graphics}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+\usepackage[shortlabels]{enumitem}
+
+%\usepackage{tikz}
+%\usepackage{graphicx}
+%\usepackage{pstricks, pst-node, pst-plot, pst-coil}
+
+\setlength{\oddsidemargin}{-2cm}
+\setlength{\textwidth}{19.5cm}
+\setlength{\textheight}{27cm}
+\setlength{\topmargin}{-2.20cm}
+\setlength{\headheight}{-0.4cm}
+
+\pagestyle{myheadings}
+\markright{\textbf{Optimization Methods \& Game Theory (AY 2025/26)}
+           \hspace{2cm} $7^{th}$ Call -- 2026/07/22
+           }
+%\markright{$1^a$ Verifica Intermedia -- 07/11/2014}
+
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\ps}[2]{\langle \, {#1} \,,\, {#2} \, \rangle }
+\newcommand{\abs}[1]{| \, {#1} \, |}
+\newcommand{\norm}[1]{\| \, {#1} \, \|}
+\newcommand{\sign}[1]{\mbox{sign}( \, {#1} \, )}
+\newcommand{\funcd}[3]{{#1}( \, {#2} \,,\, {#3} \, )}
+\newcommand{\ball}[2]{\mathcal{B}( \, {#1} \,,\, {#2} \, )}
+\newcommand{\ballp}[3]{\mathcal{B}_{#1}( \, {#2} \,,\, {#3} \, )}
+
+\newcommand{\ip}{\left\{\begin{array}{l}}
+\newcommand{\fp}{\end{array}\right.}
+\newcommand{\la}{\lambda}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newif\ifsol
+% comment out next line for no solution
+\global\soltrue
+
+\newif\iflong
+
+\ifsol
+ % do not comment out next line!
+ \global\longtrue
+\else
+ % comment out next line for short version
+ %\global\longtrue
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\begin{document}
+
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} ROLL NUMBER:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{1)} Consider the unconstrained optimization problem
+$$\begin{cases} \min \ x_1^2+4x_2^2 +2x_3^2  +4x_1x_2 +x_1x_3+2x_2x_3 -x_1-2x_2+x_3 \cr
+x\in\R^3\cr 
+\end{cases} 
+$$ 
+%
+%\smallskip
+\begin{enumerate}[(a)]
+\item Prove that the problem admits a global minimum;
+ \item Apply the  gradient method with an inexact line search, setting $\bar t=1$,$\alpha=0.4$, $\gamma=0.9$, with starting point $x^0=(0,2,4)^T$ and using $\Vert\nabla f(x)\Vert < 10^{-4}$ as stopping criterion. How many iterations are needed by the algorithm? Write explicitly the vectors found at the last three iterations. 
+ %
+ \item Is the obtained solution a global minimum of the given problem? Justify the answer.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) The objective function $f(x)$ is  quadratic,  
+ i.e., $f(x)=(1/2)x^TQx +c^Tx$ with  
+$$Q=\begin{pmatrix} 2&4&1\cr 4&8&2\cr 1&2&4\cr  \end{pmatrix}\quad c^T=(-1,-2,1)$$
+Since $eig(Q)\approx[0;3.25;10.74]$ and  $rank(Q)=rank([Q,-c])=2$, then $f$ is convex and the system $Qx+c=0$ admits a solution.  Consequently, $f$ admits a  global minimum point.
+
+\vskip0.2cm
+%(b) We notice that 
+%$$\nabla f(x_1,x_2)=\begin{pmatrix} 4x_1-x_2 + e^{x_1 +2x_2} \cr -x_1+2x_2 +2e^{x_1 +2x_2} \cr \end{pmatrix}$$
+
+
+(b) {\bf Matlab solution}
+%
+\begin{verbatim}
+%% Data
+global Q,c
+
+Q = [2 4 1;4 8 2; 1 2 4 ];
+c = [-1 -2 1]';
+
+disp('Eigenvalues of Q:')
+eig(Q)
+
+
+alpha = 0.4;
+gamma = 0.9;
+tbar = 1;
+x0 = [0;2;4];
+tolerance = 10^(-4) ;
+
+X=[ ];
+
+ITER = 0 ;
+x = x0;
+
+while true
+    [v, g] = f(x);
+    
+    X=[X;ITER,x(1),x(2),x(3),v,norm(g)];
+    
+    % stopping criterion
+    if norm(g) < tolerance
+        break
+    end
+    
+    d = -g;                        % search direction
+    
+    
+     t = tbar ;                      % Armijo inexact line search
+    while f(x+t*d) > v + alpha*g'*d*t
+        t = gamma*t ;
+    end
+        
+
+    x = x + t*d ;                  % new point
+    ITER = ITER + 1 ;
+    end
+    
+disp('optimal solution')
+x
+v
+norm(g)
+ITER
+
+function [v, g] = f(x) 
+
+global Q c
+
+v = 0.5*x'*Q*x+ c'*x ;
+
+g = Q*x+c;
+end
+
+\end{verbatim}
+
+\noindent
+We obtain the following solution:
+%
+\begin{verbatim}
+
+
+x =
+
+   -0.6571
+    0.6857
+   -0.4286
+
+
+v =
+
+    -0.5714
+
+
+ITER =
+
+    20
+\end{verbatim}
+
+In particular, the  gradient norm evaluated at the final point is:
+%
+\begin{verbatim}
+ans =  0.000000006060027
+\end{verbatim}
+
+The  iterations of the algorithm are 20. 
+\vskip0.2cm
+The vectors found at the last three iterations are:
+\begin{verbatim}
+18.0000   -0.6571    0.6857   -0.4285   -0.5714    0.0003
+19.0000   -0.6572    0.6857   -0.4285   -0.5714    0.0001
+20.0000   -0.6571    0.6857   -0.4286   -0.5714    < 0.0001
+
+
+%%%%%%%%%%%%%%
+
+
+\end{verbatim}
+
+\vskip0.2cm\noindent
+(c) The found point $\bar x=(-0.6571,    0.6857,   -0.4286 )$ is a global minimum since the objective function $f(x)$ is   convex as shown in point (a) and $\nabla f(\bar x)=Q\bar x+c=0$.
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\ifsol
+\else
+\newpage
+\phantom{foo}
+\fi
+\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{2)} Consider a regression problem with the following data set where the points $(x_i,y_i), i=1,24$, are  given by the row vectors of the matrices:
+{\scriptsize
+$$\begin{pmatrix} 
+   
+    
+   -4.0000  &  3  \cr 
+   
+                      
+   
+   -3.6000  &  7  \cr 
+   
+   -3.2000 &   15   \cr 
+   
+   -2.8000 &  11.48  \cr 
+   
+   
+   -2.4000  & 16.82 \cr
+   
+   -1.2000   & 16.15 \cr
+   
+   -1.0000  & 11.68  \cr
+   
+   -0.8000   & 6.00 \cr
+   
+   -0.6000   & 7.82 \cr
+   
+   -0.4000   & 2.82 \cr
+   
+   -0.2000   & 2.71 \cr
+   
+   0   &  1.16 \cr
+       
+   \end{pmatrix} \qquad 
+   \begin{pmatrix}
+    
+    0.2000 &  -1.42 \cr
+   
+    0.4000  & -3.84 \cr
+   
+    0.6000  & -4.71 \cr
+   
+    0.8000  & -8.15 \cr
+   
+    1.0000  & -7.33 \cr
+    
+    1.2000  & -13.64 \cr
+    
+    1.4000  & -15.26 \cr
+    
+    1.6000 & -14  \cr
+    
+    1.8000 &  -13 \cr
+    
+    2.0000 & -10.50 \cr
+    
+    
+    2.4000 & -11  \cr
+    
+    
+    4.0000  & -2  \cr
+    
+        
+        \end{pmatrix}$$
+}
+
+
+
+
+\begin{enumerate}[(a)]
+ \item Write the  dual formulation of a nonlinear $\eps$-SV regression model with $C=10$, $\eps=3$ and a Gaussian kernel $k(x,y):=e^{-\Vert  x -y\Vert^2}$;
+ %
+ \item Solve the  problem  in (a)  and find the regression function;
+ %
+ \item Find the support vectors;
+ \item Find the  points of the data set that are outside the $\eps$-tube,  by making use of the dual solution.
+ 
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) Let $\ell=24$, $(x_i,y_i))$, $i=1,..,\ell$ be the $i$-th element of the data set, $C=10$, $\eps =3$, $k(x,y):= e^{-\Vert  x -y\Vert^2}$. The   dual formulation of a nonlinear $\eps$-SV regression model is
+
+
+\begin{equation} \label{lsvm_C}
+\begin{cases}
+
+\max\limits_{(\la^+, \la^-)}\ -\dfrac{1}{2} \sum\limits_{i=1}^\ell \sum\limits_{j=1}^\ell (\la^+_i-\la^-_i) (\la^+_j-\la^-_j) {k(x_i,x_j)}
+
+\\
+\qquad \qquad -\varepsilon \sum\limits_{i=1}^\ell (\la^+_i + \la^-_i) 
++ \sum\limits_{i=1}^\ell y_i (\la^+_i - \la^-_i)
+\\[2mm]
+\sum\limits_{i=1}^\ell (\la^+_i - \la^-_i) = 0 
+\\[4mm]
+\la^+_i, \la^-_i\in [0,C] , i=1,..,\ell
+\end{cases}
+\end{equation}
+
+ \vskip0.2cm
+
+%
+
+%	\min\limits_{w,b,\xi}\ \dfrac{1}{2} \|w\|^2 + C\sum\limits_{i=1}^\ell \xi_i \\
+%	1 - y^i( w^T x^i + b ) \leq \xi_i , \qquad \forall\ i=1,\dots,\ell \\
+%	\xi_i \geq 0 , \qquad \forall\ i=1,\dots,\ell
+%	\end{cases}
+
+%
+\vskip0.2cm
+\noindent
+(b)  {\bf Matlab solution}
+\begin{verbatim}
+
+data = [
+   -4.0000   3
+   -3.6000    7
+      -3.2000   15
+   -2.8000   11.48
+   -2.4000   16.82
+   -1.2000   16.15
+   -1.0000   11.68
+   -0.8000    6.00
+   -0.6000    7.82
+   -0.4000    2.82
+   -0.2000    2.71
+         0    1.16
+    0.2000   -1.42
+    0.4000   -3.84
+    0.6000   -4.71
+    0.8000   -8.15
+    1.0000   -7.33
+    1.2000  -13.64
+    1.4000  -15.26
+    1.6000  -14 
+    1.8000   -13
+    2.0000  -10.50
+    2.4000  -11  
+    4.0000   -2
+        ];
+
+x = data(:,1) ;
+y = data(:,2) ;
+l = length(x) ;      
+
+epsilon = 3 ;
+C = 10;
+
+X = zeros(l,l);
+for i = 1 : l
+    for j = 1 : l
+        X(i,j) = kernel(x(i),x(j)) ;
+    end
+end
+Q = [ X -X ; -X X ];   
+c = epsilon*ones(2*l,1) + [-y;y]; 
+
+sol = quadprog(Q,c,[],[],[ones(1,l) -ones(1,l)],0,zeros(2*l,1),C*ones(2*l,1));
+lap = sol(1:l);
+lam = sol(l+1:2*l);
+
+% compute b
+ind = find(lap > 1e-3 & lap < C-1e-3);
+if isempty(ind)==0
+    i = ind(1);
+    b = y(i) - epsilon;
+    for j = 1 : l
+        b = b - (lap(j)-lam(j))*kernel(x(i),x(j));
+    end
+else
+    ind = find(lam > 1e-3 & lam < C-1e-3);
+    i = ind(1);
+    b = y(i) + epsilon ;
+    for j = 1 : l
+        b = b - (lap(j)-lam(j))*kernel(x(i),x(j));
+    end
+end
+
+
+z = zeros(l,1);                                               % find regression and epsilon-tube
+for i = 1 : l
+    z(i) = b ;
+    for j = 1 : l
+        z(i) = z(i) + (lap(j)-lam(j))*kernel(x(i),x(j));
+    end
+end
+zp = z + epsilon ;
+zm = z - epsilon ;
+
+sv = [find(lap > 1e-3);find(lam > 1e-3)];                      % find support vectors
+sv = sort(sv);
+
+plot(x,y,'b.',x(sv),y(sv),'ro',x,z,'k-',x,zp,'r-',x,zm,'r-');     % plot the solution
+
+    disp('Support vectors')
+
+[sv,x(sv),y(sv),lam(sv),lap(sv)]    % Indexes of support vectors, support vectors, lambda_-,lambda_+
+
+function v = kernel(x,y)
+v = exp(-norm(x-y)^2);
+end
+\end{verbatim}
+Let $\la_-$ and $\la_+$ be the vectors given by the Matlab solutions  lam, lap. In particular we find, $b=2.5367$. 
+\vskip0.2cm
+The regression function is:
+$$\displaystyle
+		f(x)=  \sum\limits_{i=1}^\ell (\la^+_i - \la^-_i)  k(x_i,x) + b = \sum\limits_{i=1}^{24} (\la^+_i - \la^-_i) e^{-\Vert  x_i -x\Vert^2} +2.5367
+		$$
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+(c) We obtain the support vectors (columns 2-3) and corresponding $\lambda_-$ and $\lambda_+$ (columns 4-5) :
+%
+\begin{verbatim}
+ans =
+
+    1.0000   -4.0000    3.0000    0.4045    0.0000
+    3.0000   -3.2000   15.0000    0.0000    6.4910
+    5.0000   -2.4000   16.8200    0.0000    5.7084
+    6.0000   -1.2000   16.1500    0.0000   10.0000
+    8.0000   -0.8000    6.0000    2.4027    0.0000
+   18.0000    1.2000  -13.6400    2.0661    0.0000
+   19.0000    1.4000  -15.2600   10.0000    0.0000
+   23.0000    2.4000  -11.0000    6.2880    0.0000
+   24.0000    4.0000   -2.0000    1.0382    0.0000  
+
+
+
+\end{verbatim}
+
+%
+
+(d) Consider the feasibility condition of the primal formulation of the regression problem:
+$$y_i -f(x_i)-\eps -\xi_i^+ \le 0,\quad y_i -f(x_i)+\eps +\xi_i^- \ge 0, \quad i=1,..,\ell$$
+If a point $(x_i,y_i)$ is outside the $\eps$-tube then $\xi_i^+ >0$ or $\xi_i^->0$.
+
+  Given the dual optimal solution $(\lambda_+,\lambda_-)$  of \eqref{lsvm_C}, we can find the errors $\xi_i^+$ and $\xi_i^-$ associated with the point
+  $(x_i,y_i)$ by the complementarity  conditions:
+\begin{equation}\label{CC}
+	\begin{cases}
+	\la^+_i \left[  y_i - f(x_i) -\eps - \xi^+_i \right] = 0,\quad i=1,..,\ell
+	\\[1mm]
+	\la^-_i \left[  y_i - f(x_i) +\eps + \xi^-_i  \right] = 0,\quad i=1,..,\ell
+	\\
+	\xi_i^+ (C - \la^+_i) = 0,\qquad\qquad i=1,..,\ell
+	\\
+	\xi_i^- (C - \la^-_i) = 0,\qquad\qquad i=1,..,\ell
+	\end{cases}
+\end{equation}
+%
+It follows that  a necessary condition for a point $(x_i,y_i)$ to be outside the $\eps$-tube  is that $\lambda^+_i=C=10$ or $\lambda^-_i=C=10$. We find that $\lambda^-_i=10$, for $i=19$, $\lambda^+_i=10$, for $i=6$  which correspond to the points 
+$$
+(x_6,y_6)=(-1.2,16.15),\quad (x_{19},y_{19}) =(1.4,  -15.26)
+$$
+
+
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+\phantom{foo}
+%\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+
+\paragraph{3)} Consider the following  multiobjective optimization problem ($P$):
+$$
+	\ip
+	\min\ f(x_1,x_2)=( x_1log(x_2), \  x_1^2 ) \\[2mm]
+	(x_1,x_2) \in X \\
+	%x\in\R^2
+	\fp
+$$
+where $X:=dom(f_1) \cap dom(f_2)$. 
+\begin{enumerate}[(a)]
+\item Is the problem convex on $X$?
+ %\item Prove that the problem admits a Pareto  minimum point.
+ 
+ \item Find the set of  weak  Pareto minima.
+ %
+ \item Do  Pareto minima exist?  Why?  
+\item Do ideal Pareto minima exist? Why?
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+
+(a) 
+ We  observe that $X=\{(x_1,x_2):x_2>0\}$ is an open convex set and the function $f_1=x_1log(x_2)$  is not  convex on $X$, since the hessian $\nabla^2 f_1(x_1,x_2)=\begin{pmatrix} 0 & \frac{1}{x_2} \cr \frac{1}{x_2} & -\frac{x_1}{x_2^2} \cr \end{pmatrix}$ is not positive semidefinite on $X$. In fact, note that det $\nabla^2 f_1(x_1,x_2)=-\displaystyle\frac{1}{x_2^2} <0$.
+ %  so that its minimum point is a Pareto minimum of the given problem.
+  \vskip0.2cm
+(b) Consider
+  the scalarized 
+problem  ($P_{\alpha_1}$), where $0\le \alpha_1 \le 1$, i.e.,
+$$
+	\ip
+	\min\ \psi_{\alpha_1}(x_1,x_2):= \alpha_1  x_1log(x_2)  +(1-\alpha_1)x_1^2  \\
+	 	x_2 > 0 
+\\
+
+	\fp
+$$
+and the necessary optimality conditions for a weak minimum, that being $X$ open, are given by:
+ 
+
+
+
+%Moreover for $0<\alpha_1<1$ the optimal solutions of ($P_{\alpha_1}$) are Pareto minima. 
+
+
+
+
+\vskip0.2cm
+
+
+$$\begin{cases}
+\alpha_1log(x_2) +2(1-\alpha_1)x_1 =0 \cr
+ \alpha_1 \frac{x_1}{x_2} =0 \cr
+   \ x_2 >0 \cr
+ 0\le \alpha_1\le 1,   \cr
+ \end{cases}
+$$
+
+
+
+We consider   the two cases:
+$$I) \ \alpha_1 = 0, \quad II) \  0 < \alpha_1\le 1 $$
+
+We obtain the solutions:
+\begin{itemize}
+\item I) $\alpha_1=0,  x_1=0, x_2 > 0$;
+\item II) $0 < \alpha_1\le 1,  x_1=0, x_2 =1$.
+\end{itemize}
+
+
+
+We note that for $\alpha_1=0$,  the points $(0, x_2)$ with $x_2  > 0$ are all global minima of $\psi_{0}=x_1^2$ so they are weak Pareto minima.
+while for $0 < \alpha_1\le 1$, the point $(0,1)$ is not a global minimum of $\psi_{\alpha_1}$ that is unbounded on $X$. So the set of weak Pareto minima is given by
+$$\{(x_1,x_2): x_1=0, x_2 >0\}$$
+
+
+(c) We can prove that all the points in the set $A:=\{(\bar x_1,\bar x_2):  \bar x_1=0, \bar x_2 >0\}$ are Pareto minima. Indeed,
+ for such points: $f(\bar x_1,\bar x_2)=(0,0), \forall (\bar x_1,\bar x_2)\in A$ and the systems
+  
+ 
+
+
+
+  
+
+$$(I) \quad\begin{cases} f_1(\bar x_1,\bar x_2) - f_1(x_1,x_2) > 0 \cr f_2(\bar x_1,\bar x_2) - f_2(x_1,x_2) \ge 0 \cr (x_1,x_2)\in X \end{cases} $$
+and 
+$$(II) \quad\begin{cases} f_1(\bar x_1,\bar x_2) - f_1(x_1,x_2) \ge 0 \cr f_2(\bar x_1,\bar x_2) - f_2(x_1,x_2) > 0 \cr (x_1,x_2)\in X\end{cases} $$
+are both impossible for any $(\bar x_1,\bar x_2)\in A$. To show this, note that (I) becomes
+$$\begin{cases}  - x_1 log(x_2) > 0 \cr -x_1^2 \ge 0 \cr x_2> 0\end{cases} \quad \Rightarrow \quad \begin{cases}  - x_1 log(x_2) > 0 \cr x_1=  0\cr x_2 >0\end{cases}$$
+ which is impossible, while (II) becomes
+ $$\begin{cases}  - x_1 log(x_2) \ge 0 \cr -x_1^2 > 0 \cr x_2> 0\end{cases}$$
+ which is impossible.
+ This  proves that $A$ is the set of Pareto minima.
+ \vskip0.2cm
+ 
+ 
+(d) No ideal minima exist since $f_1(x_1,x_2):= x_1 log(x_2)$ is unbounded on $X$.
+
+
+
+\fi
+
+
+
+
+
+
+\ifsol
+\bigskip
+%\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+
+
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+\phantom{foo}
+%\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{4)} 
+
+
+Consider the following bimatrix game:
+$$
+	C_1 = \left(
+	\begin{array}{rrr}
+	2 & 2 & 3 \\
+	3 & 1 & 1 \\
+	-1&3& 2  
+	
+	\end{array}
+	\right)
+	\qquad
+	C_2 = \left(
+	\begin{array}{rrr}
+	1& 3 & 3 \\
+	4& 6 & 3 \\
+	1& 2 & 2 
+	\end{array}
+	\right)
+$$
+\begin{enumerate}[(a)]
+\item Find strictly dominated strategies and reduce the game accordingly.
+ \item Find  the set of pure strategies Nash equilibria, if any. 
+       Alternatively, show that no pure strategies Nash equilibrium exists.
+ %
+ \item Find a mixed strategies Nash equilibrium.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) Strategy 2 of Player 2 is dominated by Strategy 1, so that column 2 in the two matrices can be deleted. 
+Now Strategy 1 of Player 1 is dominated by Strategy 3 and row 1 in the two matrices can be deleted.
+The reduced game is given by the matrices
+$$
+	C_1^R = \left(
+	\begin{array}{rr}
+	3 & 1  \\
+	-1 & 2  \\
+	\end{array}
+	\right)
+	\qquad
+	C_2^R = \left(
+	\begin{array}{rr}
+	4& 3  \\
+	1& 2  \\
+	\end{array}
+	\right)
+$$
+(b) Now, it is simple to show that (3,1) and (2,3)  are pure strategies Nash equilibria. Indeed, the minima on the columns of $C_1^R$, (i.e., -1 and 1), are obtained in correspondence of the minima on the rows
+of $C_2^R$, (i.e., 1 and 3)  and are related to the components $(3,1)$ and $(2,3)$ of the given matrices $C_1$ and $C_2$.
+% and , the possible couples of pure strategies Nash equilibria could be
+%$(2,1)$ and $(1,2)$, while considering Player 2 the pure strategies Nash equilibria could be $(1,1)$ and $(2,2)$. Since there are no common couples, no pure strategies Nash equilibria exist. 
+
+ This will also be shown in part (c) in the wider context of mixed strategies Nash equilibria.
+\vskip0.2cm\noindent 
+(b) Consider the reduced game obtained in (a).  The optimization problem associated with Player 1 is
+$$
+	\ip
+	\min\ x^T C_1^R y =  (3x_2-x_3) y_1 + (x_2 +2x_3) y_3 \\
+	x_2+x_3=1 \\
+	x_2, x_3 \ge 0
+	\fp
+	\equiv
+	\ip
+	\min\ (5y_1-1)x_2 -3 y_1 +2  \\
+	0 \le x_2 \le 1
+	\fp \qquad{(P_1(y_1))}
+$$
+Then, the best response mapping associated with $P_1(y_1)$  is:
+$$
+	B_1(y_1) = 
+	\left\{
+	\begin{array}{cl}
+	    0 & \text{if $y_1 \in (1/5,1]$} \\
+	\text{$[0,1]$} & \text{if $y_1=1/5$} \\
+	    1 & \text{if $y_1 \in [0,1/5)$}	
+	\end{array}
+	\right.
+$$
+Similarly, the optimization problem associated with Player 2 is
+$$
+	\ip
+	\min\ x^T C_2^R y =  (4x_2+x_3)y_1 + (3x_2+2x_3)  y_3 \\
+	y_1+y_3=1 \\
+	y_2,y_3 \ge 0
+	\fp
+	\equiv
+	\ip
+	\min\ (2x_2-1)y_1 +2 +x_2  \\
+	0 \le y_1 \le 1
+	\fp \qquad (P_2(x_2))
+$$
+Then, the best response mapping associated with $P_2(x_2)$  is:
+$$
+	B_2(x_2) = 
+	\left\{
+	\begin{array}{cl}
+	    0 & \text{if $x_2 \in (1/2,1]$} \\
+	\text{$[0,1]$} & \text{if $x_2=1/2$} \\
+	    1 & \text{if $x_2 \in [0,1/2)$}	
+	\end{array}
+	\right.
+$$
+The couples $( x_2, y_1)$ such that $ x_2\in B_1( y_1)$ and $ y_1\in B_2( x_2)$ are   
+\begin{enumerate}
+\item   $x_2=0, y_1=1$,  
+
+\item  $ x_2=\frac{1}{2},  y_1=\frac{1}{5}$, 
+
+\item  $x_2=1, y_1=0$,
+\end{enumerate}
+so that, recalling that $x_1=0$ and  $y_2=0$, 
+\begin{itemize}
+\item   $(x_1,x_2,x_3)=(0,0,1), \quad (y_1,y_2,y_3)=(1,0, 0)$, is a pure strategies Nash equilibrium, 
+
+\item  $ (x_1,x_2,x_3)=(0, \frac{1}{2},\frac{1}{2}), \quad  (y_1,y_2,y_3)=(\frac{1}{5}, 0,\frac{4}{5})$, is a mixed strategies Nash equilibrium,
+
+\item  $(x_1,x_2,x_3)=(0,1,0), \quad (y_1,y_2,y_3)=(0, 0,1)$, is a pure strategies Nash equilibrium. 
+\end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\smallskip
+\noindent
+
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+%\newpage
+\phantom{foo}
+\fi
+
+\end{document}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+
+
+\
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%
+
+
+
+
+
+
+\vskip0.2cm
+\noindent {\bf Soluzione esercizio 3.} Il sistema di equazioni differenziali cercato \'e:
+$$\begin{cases} x'= 0.2x -0.02xy +0.2y   \cr y'= 0.02xy-  0.3y    \cr
+\end{cases}$$ 
+I punti di equilibrio sono soluzione del sistema:
+$$\begin{cases}  0.2x -0.02xy +0.2y =0  \cr   0.02xy-  0.3y  =0    \cr
+\end{cases}$$ 
+
+
+I punti di equilibrio del sistema sono: 
+%\`e:
+$$( x_1, y_1)=(0,0), \quad ( x_2, y_2)=(15,30 ).$$
+%Affinche' un punto di equilibrio  sia ammissibile per il problema deve essere $x\ge 0$ ed $y\ge 0$, da cui
+ %$(x_2,y_2)$ \`e l'unico punto di equilibrio di interesse. 
+
+Per quanto concerne lo studio della stabilit\`a, la matrice Jacobiana delle derivate parziali associata al sistema   \`e:
+$$A(x,y)=\begin{pmatrix} 0.2 -0.02y & - 0.02x +0.2 \cr 0.02y & 0.02x -0.3  \cr  
+\end{pmatrix}. $$
+Consideriamo il  punto $(x_1, y_1)=(0,0).$
+%Ponendo $k=10$ abbiamo
+%$$(x_2, y_2)=(50,5).$$
+$$A(x_1, y_1)=\begin{pmatrix} 0.2 & 0.2  \cr 0 & -0.3 \cr  
+\end{pmatrix}. $$
+Gli autovalori della matrice $A( x_1,y_1)$ sono %$\lambda=-\frac{1}{\alpha}\pm \sqrt{\frac{1}{{\alpha}^2}-1}$, 
+$\lambda_1 =0.2$, $\lambda_2 =-0.3$ 
+Essendo $\lambda_1>0$, il punto di equilibrio $( x_1, y_1)$    \`e instabile.
+
+Consideriamo il  punto $(x_2, y_2)=(15,30).$
+$$A(x_2, y_2)=\begin{pmatrix} -0.1 & -0.1  \cr 0.6 & 0 \cr  
+\end{pmatrix}. $$
+Gli autovalori della matrice $A(x_2, y_2)$ sono complessi con parte reale negativa $Re(\lambda)=-\frac{1}{20}$ per entrambi. 
+Pertanto il punto di equilibrio $( x_2, y_2)$    \`e  asintoticamente stabile e le due popolazioni $X$ ed $Y$ convergono rispettivamente a $15$ U e $30$ U nel lungo periodo, supposto
+$(x(0),y(0))$ sufficientemente vicino al punto di equilibrio $(15, 30)$.
+
+\vskip0.2cm
+
+\noindent {\bf Soluzione esercizio 4.}\\
+1) Utilizzando \texttt{ode45}, una soluzione possibile \`e
+\begin{verbatim}
+f = @(t, x) [0.2*x(1) - 0.02*x(1)*x(2) + 0.2*x(2); 0.02*x(1)*x(2) - 0.3*x(2)];
+[t, x] = ode45(f, [0,50], [50,50]);
+plot(t, x);
+\end{verbatim}
+Oppure, con il metodo di Eulero e $n=1000$ intervalli,
+\begin{verbatim}
+n = 1000;
+X = zeros(n+1, 1);
+Y = zeros(n+1, 1);
+t = zeros(n+1, 1);
+
+tempo_iniziale = 0;
+tempo_finale = 50;
+    
+t(1) = 0;
+X(1) = 50;
+Y(1) = 50;
+
+h = (tempo_finale - tempo_iniziale) / n;
+
+for i = 1:n
+    t(i+1) = t(i) + h;
+    X(i+1) = X(i) + h * ( 0.2*X(i) - 0.02*X(i)*Y(i) + 0.2*Y(i));
+    Y(i+1) = Y(i) + h * (0.02*X(i)*Y(i) - 0.3*Y(i));
+end
+plot(t, X, t, Y);
+\end{verbatim}
+
+\noindent
+2) e 3) 
+I valori calcolati con il primo metodo sono
+\begin{verbatim}
+>> x(end,:)
+ans =
+    15.0039   29.9917
+>> max(x(:,2))
+ans =
+    81.8009
+\end{verbatim}
+mentre con il secondo si ottiene
+\begin{verbatim}
+>> X(end), Y(end)
+ans =
+    15.0038
+ans =
+    29.9921
+>> max(Y)
+ans =
+    82.1891    
+\end{verbatim}
+I massimi si possono determinare anche scrivendo su schermo la matrice \verb!x! (o il vettore \verb!Y!) ed esaminando a mano i suoi elementi.
+
+\medskip
+
+I valori trovati sono, in entrambi i casi, molto vicini al punto di equilibrio $(15,30)$, e questo conferma il comportamento di convergenza previsto dalla teoria (punto di equilibrio stabile in $(15,30)$).
+

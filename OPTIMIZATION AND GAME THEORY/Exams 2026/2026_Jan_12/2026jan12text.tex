@@ -1,0 +1,297 @@
+\documentclass[a4paper]{report}
+\usepackage{graphics}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+\usepackage[shortlabels]{enumitem}
+
+%\usepackage{tikz}
+%\usepackage{graphicx}
+%\usepackage{pstricks, pst-node, pst-plot, pst-coil}
+\setlength{\oddsidemargin}{-2cm}
+\setlength{\textwidth}{19.5cm}
+\setlength{\textheight}{27cm}
+\setlength{\topmargin}{-2.20cm}
+%\setlength{\headheight}{-0.0cm}
+
+
+
+%%%%%%
+
+
+\pagestyle{myheadings}
+\markright{\textbf{Optimization Methods \& Game Theory (AY 2025/26)}
+           \hspace{2cm} $1^{st}$ Call -- 2026/01/12}
+
+
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\ps}[2]{\langle \, {#1} \,,\, {#2} \, \rangle }
+\newcommand{\abs}[1]{| \, {#1} \, |}
+\newcommand{\norm}[1]{\| \, {#1} \, \|}
+\newcommand{\sign}[1]{\mbox{sign}( \, {#1} \, )}
+\newcommand{\funcd}[3]{{#1}( \, {#2} \,,\, {#3} \, )}
+\newcommand{\ball}[2]{\mathcal{B}( \, {#1} \,,\, {#2} \, )}
+\newcommand{\ballp}[3]{\mathcal{B}_{#1}( \, {#2} \,,\, {#3} \, )}
+
+\newcommand{\ip}{\left\{\begin{array}{l}}
+\newcommand{\fp}{\end{array}\right.}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newif\ifsol
+% comment out next line for no solution
+\global\soltrue
+
+\newif\iflong
+
+\ifsol
+ % do not comment out next line!
+ \global\longtrue
+\else
+ % comment out next line for short version
+ %\global\longtrue
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\begin{document}
+
+\ifsol
+\else
+\iflong
+\noindent
+%{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+
+\vskip0.2cm
+
+\fi
+\fi
+
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Roll number:}}
+
+\vskip0.3cm
+\bigskip
+
+
+
+\paragraph{1)} Consider the constrained optimization problem (P) 
+$$\begin{cases} \min \ f(x_1,x_2):= \displaystyle(x_1 +x_2)e^{x_1 +x_2} \cr
+-2x_1-1 \le 0 \cr
+-x_2-1 \le 0\cr
+x\in\R^2\cr 
+\end{cases} 
+$$ 
+%
+%\smallskip
+\begin{enumerate}[(a)]
+\item Is   problem (P) convex?
+\item Prove that (P) admits a global minimum;
+ \item Apply the logarithmic barrier method with starting point $x^0=(3,5)$, $\eps^0=1$, $\tau =0.5$ and tolerance $ 10^{-4}$.  
+How many iterations are needed by the algorithm? Write the vector $x$  found at the last three iterations. 
+ %
+ \item Is the obtained solution a global minimum of the given problem? Justify the answer.
+\end{enumerate}
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%
+
+
+\paragraph{2)} Consider a regression problem with the following data set where the points $(x_i,y_i), i=1,..,26$, are  given by the row vectors
+
+ $\ $  of the matrices:
+{\scriptsize
+$$\begin{pmatrix} 
+   
+    
+   -3.0000  &  6  \cr 
+   
+   -2.8000  &  8  \cr   
+   
+   -2.6000  &  8.5  \cr 
+   
+   
+  -1.8000 &  11.48  \cr 
+   
+   -1.6000 &  14.10 \cr
+   
+   -1.4000  & 16.82 \cr
+   
+   -1.2000   & 16.15 \cr
+   
+   -1.0000  & 11.68  \cr
+   
+   -0.8000   & 6.00 \cr
+   
+   -0.6000   & 7.82 \cr
+   
+   -0.4000   & 2.82 \cr
+   
+   -0.2000   & 2.71 \cr
+   
+   0   &  1 \cr
+       
+   \end{pmatrix} \qquad 
+   \begin{pmatrix}
+    
+    0.2000 &  -1 \cr
+   
+    0.4000  & -3.84 \cr
+   
+    0.6000  & -4.71 \cr
+   
+    1.0000  & -7.33 \cr
+    
+    1.2000  & -13.64 \cr
+   
+    
+    1.6000 & -14.87 \cr
+    
+    1.8000 &  -9.92 \cr
+    
+    2.0000 & -10.50 \cr
+    
+    2.2000 &  -7.72 \cr
+    
+    2.4000 & -12.5 \cr
+    
+    2.6000 & -10.26 \cr
+    
+    2.8000  & -7 \cr
+    
+    3.0000  & -2 \cr
+    
+        
+        \end{pmatrix}$$
+}
+
+
+
+
+\begin{enumerate}[(a)]
+ \item Write the  dual formulation of a nonlinear $\eps$-SV regression model with $C=10$, $\eps=2.5$ and a Gaussian kernel $k(x,y):=e^{-\Vert x-y\Vert^2}$;
+ %
+ \item Solve the  problem  in (a)  and find the regression function;
+ %
+ \item Find the support vectors;
+ \item Find the  points of the data set that are outside the $\eps$-tube,  by making use of the dual solution.
+ 
+\end{enumerate}
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%
+
+\vskip0.2cm
+
+
+\paragraph{3)} Consider the following  multiobjective optimization problem (P):
+$$
+	\ip
+	\min\ ( x_1^4-2x_2^2 ,\ x_1^2+x_2^2 ) \\[1mm]
+	x_1 \ge  0 \\
+	x_2\ge 0 \\
+	x\in\mathbb{R}^2
+	\fp
+$$
+\begin{enumerate}[(a)]
+\item Is problem (P) convex?
+ \item Prove that  (P) admits a Pareto  minimum point.
+ %
+ \item Find a suitable subset of Pareto minima of (P).
+  \item Does  (P) admit any ideal  minimum?
+
+\end{enumerate}
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+
+
+
+\vskip0.2cm
+
+
+\paragraph{4)} 
+
+Consider the following bimatrix game:
+$$
+	C_1 = \left(
+	\begin{array}{rrr}
+	2& 1 & -1 \\
+	0& 2 & 1 \\
+	1&0& 3 
+	\end{array}
+	\right) \qquad
+	C_2 = \left(
+	\begin{array}{rrr}
+	-1 & 0 & 1 \\
+	2 & 1 & 3  \\
+	0&1& 1
+	\end{array}
+	\right)
+$$
+\begin{enumerate}[(a)]
+\item Find the strictly dominated strategies, if any, and reduce the cost matrices accordingly.
+ \item Find  the set of pure strategies Nash equilibria, if any. 
+       Alternatively, show that no pure strategies Nash equilibrium exists.
+ %
+ \item Find a mixed strategies Nash equilibrium.
+\end{enumerate}
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%
+
+
+
+\end{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%
+
+
+
+
+
+

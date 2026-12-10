@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <style type="text/css">
+            body {
+                font-size:1em;
+                margin:0;
+                padding:0;
+            }
+            h1 {
+                font: bold 2.5em Helvetica, sans-serif;
+                text-align: center;
+                margin:.5em;
+            }
+            ol {
+                color: #ccc;
+                list-style-type: none;
+            }
+            ol li {
+                position: relative;
+                font: bold italic 52px/1.5 Helvetica, Verdana, sans-serif;
+                margin-bottom: 20px;
+            }
+            li p {
+                font: 30px/1.5 Helvetica, sans-serif;
+                padding-left: 70px;
+                color: #555;
+                margin-bottom: 60px;
+            }
+            span {
+                position: absolute;
+            }
+        </style>
+
+        <title>Lab Session 5 - Exercises (Java Executors and Synchronizers)</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <H1>Lab Session 5 - Exercises (Java Executors and Synchronizers)</H1>
+        <br>
+
+        <ol>
+            <li><span>1</span><p>This is an exercise to practice with tasks and thread pools.</p>
+            	
+                    <p><b>Step 1</b> Write a class <code>TrivialTask</code> to implement a single task both
+                        as <code>Callable&lt;String&gt;</code> and as <code>Runnable</code>.
+                        The job performed by the task is the drawing of a random number;
+                        in the <code>Callable</code> version, its string representation must be returned, and in the
+                        <code>Runnable</code> version it must be printed out.</p>
+                    <p><b>Step 2</b> Write a "driver" program (e.g., in class <code>TaskDriver</code>)to create a set
+                        of tasks (instances of the class developed above), and execute/submit them
+                        using an <code>ExecutorService</code>.</p>
+                
+            </li>
+            <li><span>2</span><p>This is an exercise to observe the phenomenon known as <em>"thread starvation deadlock"</em>,
+                    which possibly occurs with bounded-size thread pools.</p>
+                    <p>Write a program with a number of tasks (<code>NUMTASKS</code>) to be executed via
+                    a thread pool of given size (say, <code>POOLSIZE</code>).
+                    A barrier object (of class <code>CyclicBarrier</code>) must be shared across the tasks,
+                    and initialized to the value <code>NUMTASKS</code>.
+                    Each task performs the following actions:<br>
+                    i) prints out a message to inform that it's getting executed<br>
+                    ii) waits on the barrier (method <code>await()</code>)<br>
+                    iii) prints out another message to inform about its completion.<br>
+                    It can be observed that, whenever <code>POOLSIZE</code> is not large enough to host all the
+                        <code>NUMTASKS</code> tasks, a deadlock occurs.</p>
+            </li>
+
+            <!--<li><span>3</span><p>In a biotech lab, a comparison of three different sequences of DNA must be carried out.
+                Three out of the ten researchers in the lab are asked to work each on a different sample to extract
+                the requested DNA.
+                Only when all the sequences will be available, the comparison can start.</p>
+                <p>Write a concurrent Java program where the activity of DNA extraction is represented by a task,
+                    and the lab researchers are modeled with threads. The requested synchronization of the activities after the
+                    DNA extraction can be obtained using a <code>CyclicBarrier</code>.
+                    The final comparison of the obtained DNA sequences is yet another task to be executed.</p>
+            </li>
+            -->
+
+        </ol>
+    </body>
+</html>

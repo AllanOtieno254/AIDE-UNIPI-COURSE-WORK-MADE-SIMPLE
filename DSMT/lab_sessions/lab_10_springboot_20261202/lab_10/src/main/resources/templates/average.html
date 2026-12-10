@@ -1,0 +1,35 @@
+<!-- Here, the Thymeleaf template engine is used.
+-->
+
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+Thymeleaf substitutes expressions th:text
+with the values the controller inserted in the Model
+-->
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shared average</title>
+</head>
+<body>
+<h1>Shared average</h1>
+
+<form method="post" th:action="@{/numbers}">
+    <label for="number">Insert your number:</label>
+    <input id="number" name="number" type="number" step="any" required>
+    <button type="submit">Submit</button>
+</form>
+
+<p>Numbers received so far: <strong th:text="${count}">0</strong></p>
+<p th:if="${count == 0}">Still waiting for the first number.</p>
+<p th:if="${count > 0}">
+    Average: <strong th:text="${average}"></strong>
+</p>
+
+<p><a th:href="@{/}">Look at the current average</a></p>
+</body>
+</html>

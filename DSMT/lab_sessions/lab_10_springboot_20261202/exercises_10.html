@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <style type="text/css">
+            body {
+                font-size:1em;
+                margin:0;
+                padding:0;
+            }
+            p {
+                font: 30px/1.5 Helvetica, sans-serif;
+                padding-left: 70px;
+                color: #555;
+                margin-bottom: 60px;
+            }
+            h1 {
+                font: bold 2.5em Helvetica, sans-serif;
+                text-align: center;
+                margin:.5em;
+            }
+            ol {
+                color: #ccc;
+                list-style-type: none;
+            }
+            ol li {
+                position: relative;
+                font: bold italic 52px/1.5 Helvetica, Verdana, sans-serif;
+                margin-bottom: 20px;
+            }
+            li p {
+                font: 30px/1.5 Helvetica, sans-serif;
+                padding-left: 70px;
+                color: #555;
+                margin-bottom: 60px;
+            }
+            span {
+                position: absolute;
+            }
+        </style>
+
+        <title>Lab Session 10</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <H1>Lab Session 10 - Exercise on Spring Boot</H1>
+        <br>
+
+
+
+        <ol>
+
+            <li><span>1</span><p>Write a simple web application under Spring Boot, using the standard template engine
+                Thymeleaf (JSPs can be used instead, but manual configuration of the pom is needed, in case the IDE
+                has no dedicated wizard).<br>
+                It must provide the "average" service already described in previous lab sessions.<br>
+                The client can type a number and submit it to
+                the server, to be informed about the average of all the numbers received
+                so far by the server from all the clients.</p>
+                <p>The service can be implemented in a dedicated class (using for it
+                the annotation <code> @Service</code>).<br>
+                The controller class (using for it the annotation <code> @Controller</code>) must
+                setup the <code> Model</code> (org.springframework.ui.Model) and return the indication of the
+                template to use (e.g., "average"). We must specify appropriate <code>@GetMapping</code> and
+                <code>@PostMapping</code> for methods.<br>
+                The Thymeleaf template should be placed under the folder resources/templates and
+                named <code>average.html</code>; the specific syntax to access the model fields must be used
+                in the html template.</p>
+            </li>
+            
+            <li><span>2</span><p>Rework the previous web application on Spring Boot 
+            so that also the average of the numbers sent by each specific client 
+            in the current session is shown on the webpage. <br>
+            In this case, the <code>session</code> object must be used to hold 
+            the values of "session total" and "session count" as attributes.<br>
+            Moreover, the Model should contain all the values required for 
+            the webpage rendering.</p>
+            </li>
+            
+        </ol>
+    </body>
+</html>

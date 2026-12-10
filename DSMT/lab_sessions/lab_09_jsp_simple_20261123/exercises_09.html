@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <style type="text/css">
+            body {
+                font-size:1em;
+                margin:0;
+                padding:0;
+            }
+            h1 {
+                font: bold 2.5em Helvetica, sans-serif;
+                text-align: center;
+                margin:.5em;
+            }
+            ol {
+                color: #ccc;
+                list-style-type: none;
+            }
+            ol li {
+                position: relative;
+                font: bold italic 52px/1.5 Helvetica, Verdana, sans-serif;
+                margin-bottom: 20px;
+            }
+            li p {
+                font: 30px/1.5 Helvetica, sans-serif;
+                padding-left: 70px;
+                color: #555;
+                margin-bottom: 60px;
+            }
+            span {
+                position: absolute;
+            }
+        </style>
+
+        <title>Lab Session 9 - Exercises</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <H1>Lab Session 9 - Exercises (basic JSPs)</H1>
+        <br>
+        
+        <ol>
+        
+            <li><span>Notes</span><br>
+            <p>To obtain the context path in in a JSP code, we 
+            can use the "EL" expression <code>${pageContext.request.contextPath}</code><br>
+            To import a class in a JSP, use the syntax: <br>
+            <code><%@ page import="class_to_import" %></code><br>
+            To let a JSP automatically handle sessions, use <br>
+            <code><%@ page session="true" %></code> ("false" otherwise)<p></li>
+            
+            <li><span>1</span><p>Consider Exercise 4 in previous Lab assignment 8: 
+            Rework it to obtain the same web application, using only JSPs instead.<br>
+            I.e., write a web application with two pages: <br>
+            The home page (implemented in the file index.jsp) lets the user insert 
+            his/her name. 
+            Upon clicking on the "submit " button, the name is sent to a JSP that 
+            implements the other webpage (in file greet.jsp).<br>
+            The second page reads the name received and prints out a 
+            message with a greeting for that specific name. Moreover, it determines 
+            whether such a name has been previously used or not by the same client in 
+            the same session and, if not, informs the client about all the names that 
+            he/she has used before. </li>
+            
+        	
+        	<li><span>2</span><p>Write a simple web application that provides two 
+        	different services to the client, using both servlets and JSPs.<br>
+            The home page must contain two distinct HTML forms, one for each service 
+            requested. <br>
+            ➡︎ In the former, the client can type a number and submit it to 
+            the server, to be informed about the average of all the numbers received 
+            so far by the server from all the clients.<br> 
+            ➡︎ In the latter, the client can specify the values of two numbers 
+            and, by submitting them, will receive their sum displayed 
+            on the next webpage.<br>
+            All the HTTP requests of this web application must be handled by the 
+            dispatcher servlet, which will forward them to the proper component.<br>
+            The home page must be accessible from the other pages through a link.<br>
+            <br>
+            In the proposed solution, the conficuration parameters are specified 
+            in <code>web.xml</code>, instead of providing annotations.
+            </li>
+            
+        </ol>
+    </body>
+</html>

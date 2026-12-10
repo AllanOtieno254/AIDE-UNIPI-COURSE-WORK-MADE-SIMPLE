@@ -1,0 +1,848 @@
+\documentclass[a4paper]{report}
+\usepackage{graphics}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+\usepackage[shortlabels]{enumitem}
+
+\usepackage{comment}
+%\usepackage{graphicx}
+%\usepackage{pstricks, pst-node, pst-plot, pst-coil}
+
+\setlength{\oddsidemargin}{-2cm}
+\setlength{\textwidth}{19.5cm}
+\setlength{\textheight}{27cm}
+\setlength{\topmargin}{-2.20cm}
+\setlength{\headheight}{-0.4cm}
+
+\pagestyle{myheadings}
+\markright{\textbf{Optimization Methods \& Game Theory (AY 2025/26)}
+           \hspace{2cm} $8^{th}$ Call -- 2026/09/10}
+%\markright{$1^a$ Verifica Intermedia -- 07/11/2014} EX 2024Jun06
+
+
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\ps}[2]{\langle \, {#1} \,,\, {#2} \, \rangle }
+\newcommand{\abs}[1]{| \, {#1} \, |}
+\newcommand{\norm}[1]{\| \, {#1} \, \|}
+\newcommand{\sign}[1]{\mbox{sign}( \, {#1} \, )}
+\newcommand{\funcd}[3]{{#1}( \, {#2} \,,\, {#3} \, )}
+\newcommand{\ball}[2]{\mathcal{B}( \, {#1} \,,\, {#2} \, )}
+\newcommand{\ballp}[3]{\mathcal{B}_{#1}( \, {#2} \,,\, {#3} \, )}
+
+\newcommand{\ip}{\left\{\begin{array}{l}}
+\newcommand{\fp}{\end{array}\right.}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newif\ifsol
+% comment out next line for no solution
+\global\soltrue
+
+\newif\iflong
+
+\ifsol
+ % do not comment out next line!
+ \global\longtrue
+\else
+ % comment out next line for short version
+ %\global\longtrue
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\begin{document}
+
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{1)} Consider the constrained optimization problem (P)
+$$\begin{cases} \min \ x_1\log(x_1) +x_2^2 +x_3^2 -3x_1 -x_2 -x_3  \cr
+x_1 +x_2 +x_3\le 12 \cr
+x_1 \ge 2 \cr
+x_2 \ge 0 \cr
+x_3\ge 1 \cr
+x\in\R^3\cr 
+\end{cases} 
+$$ 
+%
+%\smallskip
+\begin{enumerate}[(a)]
+\item Is the problem (P) convex?
+\item Does (P) admit a global optimal solution?
+ \item Apply the logarithmic barrier method with starting point $x^0=(3,1,2)$, $\eps^0=1$, $\tau =0.5$ and tolerance $ 10^{-3}$.  
+How many iterations are needed by the algorithm? Write the vector $x$  found at the last three iterations. 
+ %
+ \item Is the obtained solution a global minimum of the given problem? Justify the answer.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+
+
+\smallskip
+(a)-(b) The problem is convex since the objective function is the sum of the convex function $h(x_1,x_2,x_3)=x_1log(x_1)$ and the quadratic  convex function 
+$q(x_1,x_2,x_3)=x_2^2 +x_3^2 -3x_1 -x_2 -x_3$. Moreover the objective function is continuous on the closed and bounded feasible set, which implies that (P) admits a global optimal solution.
+\vskip0.2cm
+
+(c) 
+%$$Q=\begin{pmatrix} 6&1&0&2\cr 1&2&0&0\cr 0&0&4&2\cr 2&0&2&8\cr \end{pmatrix}\quad c^T=(-1,8,6,9)$$
+{\bf Matlab solution}
+%
+\begin{verbatim}
+
+global  A b eps;                             %% data 
+
+A = [1 1 1;-1 0 0; 0 -1 0 ;0 0 -1 ];
+b = [ 12; -2 ; 0; -1  ];
+
+
+delta = 1e-3 ;
+tau = 0.5 ;
+eps0 = 1 ;
+x0 = [3;1;2];
+
+
+
+
+x = x0;                                   %% barrier method
+eps = eps1 ;
+m = size(A,1) ;
+
+SOL=[]
+
+while true
+    [x,pval] = fminunc(@logbar,x);
+    gap = m*eps;
+    SOL=[SOL;eps,x',gap,pval];
+    if gap < delta
+        break
+    else
+        eps = eps*tau;
+    end
+end
+
+fprintf('\t eps \t x(1) \t x(2) \t x(3) \t gap \t  pval \n\n');
+
+SOL
+
+function v = logbar(x)                             %% logarithmic barrier function
+
+    global A b eps
+
+    v = x(1)*log(x(1))+x(2)^2+x(3)^2-3*x(1)-x(2)-x(3)  ;
+    
+    
+    for i = 1 : length(b)
+        v = v - eps*log(b(i)-A(i,:)*x) ;
+    end
+
+end
+
+\end{verbatim}
+\noindent
+We obtain the following solution:
+%
+\begin{verbatim}
+ iter 	  eps       x(1) 	    x(2) 	   x(3)       gap 	     pval 
+
+SOL =
+
+11.    0.0010    7.3881    0.5008    1.0010    0.0039   -7.6334
+12.   0.0005    7.3881    0.5008    1.0005    0.0020   -7.6359
+13.    0.0002    7.3881    0.5002    1.0002    0.0010   -7.6373
+
+ \end{verbatim}
+
+%
+The  iterations of the algorithm are 13 and the found solution is $x^*\approx(7.3881,0.5,1)$ with optimal value $val(P)\approx  -7.6373$. 
+
+\vskip0.2cm
+\noindent
+(d) The  point $x^*=(7.3881,0.5,1)$ is a global minimum. 
+ The algorithm converges to a solution of the  KKT conditions associated with (P), that in the present case are sufficient for optimality.
+ The KKT conditions for (P) are given by
+ 
+ 
+ $$\begin{cases} log(x_1)+ 1 - 3 + \lambda_1 -\lambda_2 =0 \cr
+ 2x_2 -1 +\lambda_1 -\lambda_3 = 0 \cr
+ 2x_3 -1 +\lambda_1 -\lambda_4 =0 \cr
+ \lambda_1(x_1+x_2+x_3-12)=0 \cr
+ \lambda_2(-x_1+2)=0 \cr
+ \lambda_3(-x_2)=0 \cr
+ \lambda_4(-x_3+1)=0 \cr
+ x_1+x_2+x_3 \le 12 \cr
+ x_1\ge 2 \cr
+ x_2 \ge 0 \cr
+ x_3 \ge 1 \cr
+ \lambda \ge 0 \cr
+ \lambda\in\R^4, x\in\R^3 \cr
+ \end{cases}
+ $$
+Considering the found point $x^*\approx(7.3881,0.5,1)$, by the complementarity conditions it must be 
+$\lambda_1=\lambda_2=\lambda_3=0$ and substituting in the KKT system we obtain:
+$$\begin{cases}  log(x_1) -2 =0 \cr
+2x_2-1 =0 \cr
+2x_3-1 -\lambda_4 = 0 \cr
+\lambda_1=\lambda_2=\lambda_3 =0, \ \lambda_4\ge 0\cr  
+\lambda_1(x_1+x_2+x_3-12)=0 \cr
+ \lambda_2(-x_1+2)=0 \cr
+ \lambda_3(-x_2)=0 \cr
+ \lambda_4(-x_3+1)=0 \cr
+ x_1+x_2+x_3 \le 12 \cr
+ x_1\ge 2 \cr
+ x_2 \ge 0 \cr
+ x_3 \ge 1 \cr
+ \end{cases} $$
+ The solution of the previous system is given by
+ $$x_1=e^2 \approx 7.3891,\quad x_2=0.5 \quad x_3=1 \quad \lambda_1=\lambda_2=\lambda_3 =0,\quad \lambda_4=1$$
+ 
+ 
+  In conclusion,  $x^*=(7.3881,0.5,1)$ is a good approximation of the global minimum of the given problem.
+  
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\ifsol
+\else
+\newpage
+\phantom{foo}
+\fi
+\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+ \paragraph{2)} Consider a clustering problem  for the following  set of 17 patterns given by the columns of the matrix:
+{\small
+$$D=\left( \begin{array}{rrrrrrrrrrrrrrrrrrrr}
+  3  &    2   &  1     &   2.7   &   4.8   &  4 & 3.7 & 3.5  & 3.2 &1.8 & 2.4 &2.6& 6 & 5.2 & 9  & 8 & 9  \cr
+  6     &  8        &  7      & 6.3    & 8   & 6.7 &  5.1  & 7.8 & 5.7 & 6.5 & 6.2 & 7.2 & 8 & 7.5 &7 &4&5  \cr     
+  \end{array}\right) $$     
+       
+       
+    }
+
+
+ 
+\begin{enumerate}[(a)]
+ \item Write the optimization model  with $2$-norm and $k=3$ clusters; 
+ %
+ \item Solve the  problem using the $k$-means algorithm with $k=3$ and starting from centroids $x^1=(1,3), x^2=(2,5), x^3=(4,1)$. Write explicitly the vector of the obtained centroids and the  value of the objective function;
+ %
+ \item Solve the  problem using the $k$-means algorithm with $k=3$ and starting from centroids $x^1=(6,2), x^2=(0,2), x^3=(8,4)$. Write explicitly the vector of the obtained centroids, the  value of the objective function and the clusters;
+ 
+ \item Is any of the solutions found at points (b) and (c) a global optimum? Justify the answer. 
+ 
+ 
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+(a) Let $\ell=17$, $(p^i)^T$ be the $i$-th row of the matrix $D^T$, $i=1,..,17$,  the  problem can be formulated by 
+\begin{align}
+\label{e:norm2}
+\ip
+\min\limits_x\ \sum\limits_{i=1}^\ell \ \min\limits_{j=1,2,3} \| p^i - x^j \|_2^2
+\\[4mm]
+x^j \in \R^2 \ \qquad \forall\ j = 1,2,3
+\fp
+\end{align}
+which is equivalent to
+\begin{align}
+\label{e:norm2s}
+	\left\{
+	\begin{array}{l}
+	\min\limits_{x,\alpha}\ f(x,\alpha):= \sum\limits_{i=1}^\ell \sum\limits_{j=1}^3 \alpha_{ij} \| p^i - x^j \|_2^2 
+	\\[4mm]
+	\sum\limits_{j=1}^3 \alpha_{ij} = 1 \quad \forall\ i = 1,\dots,\ell
+	\\
+	\alpha_{ij} \geq 0 \qquad \forall\ i = 1,\dots,\ell, \ j = 1,2,3
+	\\
+	x^j \in \R^2 \qquad  \forall\ j = 1,2,3.
+	\end{array}
+	\right.
+\end{align}
+
+provided that we look for an optimal solution with $\alpha\in\{0,1\}^{\ell\times k}$, which can be done by the $k$-means algorithm. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\vskip0.2cm
+\noindent
+%
+(b)-(d) {\bf Matlab solution}
+\begin{verbatim}
+
+data = [ 3    6
+         2     8 
+         1    7
+         2.7    6.3
+         4.8    8
+         4.0    6.7
+         3.7    5.1
+         3.5    7.8
+         3.2    5.7
+         1.8    6.5
+         2.4    6.2
+         2.6    7.2
+          6     8 
+         5.2    7.5
+         7.7    7.0
+          8      4
+          9     5
+                     ];
+
+l = size(data,1); % number of patterns
+
+k=3;
+
+InitialCentroids=[1,3;2,5;4,1]; 
+ % InitialCentroids=[6,2;0,2;8,4]; 
+    
+[x,cluster,v] = kmeans1(data,k,InitialCentroids)
+
+function [x,cluster,v] = kmeans1(data,k,InitialCentroids)
+
+l = size(data,1); % number of patterns
+
+x = InitialCentroids;
+
+cluster = zeros(l,1);                          % initialize clusters
+for i = 1 : l
+    d = inf;
+    for j = 1 : k
+        if norm(data(i,:)-x(j,:)) < d
+            d = norm(data(i,:)-x(j,:));
+            cluster(i) = j;
+        end
+    end
+end
+
+vold = 0;                                 % compute the objective function value
+for i = 1 : l
+    vold = vold + norm(data(i,:)-x(cluster(i),:))^2 ;
+end
+
+while true
+          for j = 1 : k                                      % update centroids
+        ind = find(cluster == j);
+        if isempty(ind)==0
+            x(j,:) = mean(data(ind,:),1);
+        end
+    end
+    
+    
+    for i = 1 : l                             % update clusters
+        d = inf;
+        for j = 1 : k
+            if norm(data(i,:)-x(j,:)) < d
+                d = norm(data(i,:)-x(j,:));
+                cluster(i) = j;
+            end
+        end
+    end
+
+    v = 0;                               % update objective function
+    for i = 1 : l
+        v = v + norm(data(i,:)-x(cluster(i),:))^2 ;
+    end
+    
+    if vold - v < 1e-5                        % stopping criterion
+        break
+    else
+        vold = v;
+    end 
+end
+end
+
+\end{verbatim}
+%
+In case (b) we obtain the  solution:
+%
+\begin{verbatim}
+
+x =
+
+    1.0000    3.0000     % centroids
+    3.2786    6.8571
+    8.6667    5.3333
+    
+v =    41.5712       %value of the objective function
+
+\end{verbatim}
+%
+
+
+\vskip0.2cm
+\noindent
+In case (c) we obtain the  solution:
+%
+\begin{verbatim}
+x =
+    4.7    7.6
+    2.4889  6.4444
+    8.6667    5.3333
+    
+v=  21.5644
+
+cluster=   2 2 2 2 1 1  2  1 2  2 2 2 1 1  3 3 3 
+     
+
+
+
+
+
+\end{verbatim}
+\vskip0.2cm
+\noindent(d) By a multistart approach we see that it is not possible to improve the  solution in (c), so there is a possibility that the solution obtained in  (c) is optimal.
+
+     
+
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+\phantom{foo}
+%\newpage
+\else
+\bigskip
+\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+
+\paragraph{3)} Consider the following  multiobjective optimization problem (P):
+$$
+	\ip
+	\min\ ( x_1e^{-x_2} ,\ e^{x_1}  +x_2 ) \\[2mm]
+	x_1  \ge 0 \\
+	
+	\fp
+$$
+\begin{enumerate}[(a)]
+\item Is the given problem (P) convex?
+ %\item Prove that (P) admits a Pareto  minimum point.
+ %
+ %
+  \item Find a suitable subset   of weak Pareto minima by means of the scalarization method.
+ \item Does the problem admit a Pareto minimum?
+
+ \item Does the problem admit an ideal minimum?
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+(a)  The problem is not convex since $f_1(x_1,x_2):=x_1e^{-x_2}$ is not convex. Indeed,
+$$\nabla f_1=(e^{-x_2}, -x_1e^{-x_2}),\quad \nabla^2f_1(x_1,x_2)=\begin{pmatrix} 0& - e^{-x_2} \cr - e^{-x_2} & x_1e^{-x_2} \cr\end{pmatrix}$$
+and $det \nabla^2f_1(x_1,x_2) = - e^{-2x_2} <0$, which implies that  $\nabla^2f_1(x_1,x_2)$ is not positive semidefinite.
+We notice that $f_1(x_1,x_2) \ge 0,$ for every $(x_1,x_2)\in X:=\{(x_1,x_2): -x_1\le 0\}$, so that  $\{(x_1,x_2): x_1= 0\}$ is the set of minima of $f_1$ on $X$ and it is a subset
+of weak Pareto minima of (P).
+
+
+
+\vskip0.2cm
+(b) Consider the scalarized 
+problem  ($P_{\alpha_1}$)  defined by
+$$
+	\ip
+	\min\  \alpha_1  x_1e^{-x_2}  +(1-\alpha_1)( e^{x_1}  +x_2 )=: \psi_{\alpha_1}(x) \\
+	 -x_1  \le 0 \\
+	
+	\fp
+$$
+
+Since $$\nabla^2\psi_{\alpha_1}(x_1,x_2)=\begin{pmatrix} (1-\alpha_1)e^{x_1}& -\alpha_1 e^{-x_2} \cr - \alpha_1 e^{-x_2} & \alpha_1 x_1e^{-x_2} \cr\end{pmatrix}$$
+
+and $$det \nabla^2\psi_{\alpha_1}(x_1,x_2)=\alpha_1(1-\alpha_1)x_1e^{x_1-x_2}- \alpha_1^2e^{-2x_2} \not\ge 0,$$
+
+ for every $(x_1,x_2)\in \mathbb{R}^2$, for $\alpha_1\in (0,1]$ then the scalarized problem is not convex for $\alpha_1\in (0,1]$.
+ Indeed, for fixed $\alpha_1\in (0,1]$ and fixed $x_1$, we have:
+ $$\alpha_1(1-\alpha_1)x_1e^{x_1-x_2}- \alpha_1^2e^{-2x_2}= \frac{\alpha_1(1-\alpha_1)x_1e^{x_1}- \alpha_1^2e^{-x_2}}{e^{x_2}}\ \to -\infty, \quad for \ \ x_2\to -\infty.$$
+ %setting $x_1= 0$, then
+ %$$det \nabla^2\psi_{\alpha_1}(x_1,x_2)=- \alpha_1^2e^{-2x_2} < 0,$$
+
+ 
+ While,  for  $\alpha_1 =0$, the scalarized problem  is convex. (Notice that, for $\alpha_1=0$, the eigenvalues of $\nabla^2\psi_{\alpha_1}(x_1,x_2)$ are $e^{x_1}$ and $0$).
+\vskip0.2cm
+
+\
+\begin{comment}
+To this aim consider the $0$- sublevel set  of the function  $\psi_{\alpha_1}(x)$ on the feasible set:
+$$
+	\ip
+	  \alpha_1(x_1^2-x_2^2) +(1-\alpha_1) (-x_1 ) \le 0 \\
+	 x_1+ x_2^2  \le 0 \\
+	
+	\fp
+$$
+By the second inequality it follows
+$$ -\alpha_1x_2^2 \ge \alpha_1x_1,\quad \forall \alpha_1\ge 0$$
+By the first inequality we have:
+$$ \alpha_1x_1^2 +\alpha_1x_1  +(1-\alpha_1) (-x_1 )  \le \alpha_1x_1^2- \alpha_1x_2^2 +(1-\alpha_1) (-x_1 ) \le 0 $$
+Then
+$$\alpha_1x_1^2 -x_1(1-2\alpha_1)   \le 0.$$
+The solutions of the previous inequality are:
+\vskip0.2cm
+i) $0\le x_1 \le \frac{1-2\alpha_1}{\alpha_1}$ for $0<\alpha_1 <  \frac{1}{2}$;
+
+ii) $ \frac{1-2\alpha_1}{\alpha_1} \le x_1 \le 0$ for $ \frac{1}{2} \le \alpha_1 \le 1  $; 
+
+Being $x_2^2 \le -x_1$, in case (i) we have  $x_2^2 \le -x_1\le 0$, i.e. $x_1=x_2=0$, while in case ii)
+we have  $x_2^2 \le -x_1\le \frac{2\alpha_1-1}{\alpha_1}$
+
+which implies 
+$$ -\sqrt{\frac{2\alpha_1-1}{\alpha_1}} \le x_2 \le \sqrt{\frac{2\alpha_1-1}{\alpha_1}},\quad \frac{1}{2} \le \alpha_1 \le 1. $$
+ In both cases, the $0$-level set of  $\psi_{\alpha_1}(x)$ is bounded. Similarly, it can be proved that it is bounded for $\alpha_1=0$.
+ This implies that the scalarized problem ($P_{\alpha_1}$) admits a global obtimal solution for every $0\le\alpha_1\le 1$, which is a Pareto minimum point, for $0<\alpha_1 < 1$.
+
+%\begin{itemize}
+%\item For $0<\alpha_1 \le 1/3$, we obtain the set of points $\{(x_1,0), x_1\ge 1\}$ which are Pareto minima.
+%\item For $1/3<\alpha_1 <1$, we obtain the set of points $\{(x_1,x_2), x_1+x_2=1, 0 < x_1 < 1\}$ which are Pareto minima.
+%\item For $\alpha_1 =1$, we obtain the set of points $\{(0,x_2), x_2\ge 1\}$ which are Weak Pareto minima.
+%\end{itemize}
+\end{comment}
+\vskip0.2cm
+  Let us consider the KKT conditions for  ($P_{\alpha_1}$), for $0\le\alpha_1 \le 1$. ($P_{\alpha_1}$) is a differentiable problem and fulfils the Abadie constraints qualifications.  
+ The  KKT system  provides a necessary condition for an optimal solution of ($P_{\alpha_1}$) and for a weak minimum of $(P)$ that we have proved to exist.
+\begin{equation}\label{S1}
+\begin{cases} 
+\alpha_1 e^{-x_2}  +(1-\alpha_1)e^{x_1} -\lambda =0 \cr
+-\alpha_1 x_1 e^{-x_2}+ 1-\alpha_1 =0\cr
+\lambda x_1=0 \cr
+- x_1  \le 0 \cr
+	\lambda \ge 0 \cr
+ 0 \le \alpha_1 \le 1,   \cr
+ \end{cases}
+\end{equation}
+
+By the third equation, we have the following cases:
+$  I) \ \lambda=0$,  $II) \  x_1=0$. 
+\vskip0.2cm
+
+In case I), the system \eqref{S1} becomes
+
+$$\begin{cases} 
+\alpha_1 e^{-x_2}  +(1-\alpha_1)e^{x_1}  =0 \cr
+-\alpha_1 x_1 e^{-x_2}+ 1-\alpha_1 =0\cr
+%\lambda x_1=0 \cr
+- x_1  \le 0 \cr
+	\lambda = 0 \cr
+ 0 \le \alpha_1 \le 1,   \cr
+ \end{cases}
+$$
+
+
+and, it is impossible, since $\alpha_1 e^{-x_2}  +(1-\alpha_1)e^{x_1}  >0$, for every $(x_1,x_2)$ and every $0 \le \alpha_1 \le 1$.
+
+
+
+In case II), the system \eqref{S1} becomes
+$$\begin{cases} 
+\alpha_1 e^{-x_2}  +(1-\alpha_1)  = \lambda \cr
+ 1-\alpha_1 =0\cr
+x_1=0 \cr
+	\lambda \ge 0 \cr
+ %0 \le \alpha_1 \le 1,   \cr
+ \end{cases}
+$$
+with solutions:
+
+$$\{(x_1,x_2): x_1=0, \quad with \quad \lambda=  e^{-x_2} \} $$
+All the  solutions $A:=\{(x_1,x_2): x_1=0\}$ are weak Pareto minima for (P) as shown in (a). 
+\vskip0.2cm
+
+(c) Observe that no Pareto minima exist. In fact,  let $\bar x\in A$. Then
+$$f(\bar x_1,\bar x_2)=(0, 1+\bar x_2)$$
+and the system
+$$\begin{cases} 
+f_1(\bar x_1,\bar x_2) - f_1(x_1,x_2) \ge 0 \cr
+f_2(\bar x_1,\bar x_2) - f_2(x_1,x_2) > 0 \cr
+x_1\ge 0 \cr
+x_2\in\mathbb{R}
+ \end{cases}
+$$
+or equivalently,
+$$\begin{cases} 
+ - x_1 e^{-x_2} \ge 0 \cr
+1+\bar x_2 - e^{x_1} - x_2 > 0 \cr
+x_1\ge 0 \cr
+x_2\in\mathbb{R}
+ \end{cases}
+$$
+is always possible ($x_1= 0$, $x_2 < \bar x_2$ is a solution of the previous system).
+\vskip0.2cm
+
+(d) No ideal minima exist, since no Pareto minima exist.
+
+
+
+
+\fi
+
+
+
+
+
+
+\ifsol
+\bigskip
+%\noindent{\bf SOLUTION}
+
+\smallskip
+\noindent
+
+
+
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+\newpage
+%\phantom{foo}
+%\newpage
+%\else
+%\bigskip
+%\bigskip
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\ifsol
+\else
+\iflong
+\noindent
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+\vspace{-0.4cm}
+\fi
+\fi
+
+\paragraph{4)} 
+
+Consider the following bimatrix game:
+$$
+	C_1 = \left(
+	\begin{array}{rrr}
+	3& 6 & 5   \\
+	 2 &5 & 4 \\
+	 4& 3& 6  \\
+	\end{array}
+	\right)
+	\qquad
+	C_2 = \left(
+	\begin{array}{rrr}
+	1&3& -2 \\  0& 4& 1 \\
+	1& -2& 3 \\ 
+	\end{array}
+	\right)
+$$
+\begin{enumerate}[(a)]
+ \item Find the strictly dominated strategies and reduce the matrices accordingly.
+
+ \item Find  the set of pure strategies Nash equilibria, if any. 
+       Alternatively, show that no pure strategies Nash equilibrium exists.
+ %
+ \item Find a mixed strategies Nash equilibrium.
+\end{enumerate}
+
+\ifsol
+\bigskip
+\noindent{\bf SOLUTION}  
+
+\smallskip
+\noindent
+(a) Strategy 1 of Player 1 is dominated by Strategy 2, so that row 1 in the two matrices can be deleted. We obtain:
+%Now Strategy 3 of Player 2 is dominated by Strategy 1 and column 3 in the two matrices can be deleted.
+
+$$
+	C_1^R =  \left(
+	\begin{array}{rrr}
+	2& 5 & 4   \\
+	 4 &3 & 6 \\
+	 
+	\end{array}
+	\right) \qquad
+C_2^R= \left(
+	\begin{array}{rrr}
+	0&4& 1 \\  1& -2& 3 \\
+	
+	\end{array}
+	\right)
+		$$
+		Now Strategy 3 of Player 2 is dominated by Strategy 1 so that column 3 in the two matrices can be deleted.
+	The reduced game is given by the matrices	
+$$	
+	C_1^R = \left(
+	\begin{array}{rr}
+	2& 5  \\
+	4& 3  \\
+	\end{array}
+	\right)
+	\qquad
+	C_2^R = \left(
+	\begin{array}{rr}
+	0& 4  \\
+	1& -2  \\
+	\end{array}
+	\right)
+$$
+
+
+
+(b) We observe that (2,1) and (3,2)  are pure strategies Nash equilibria. Indeed, the minima on the columns of $C_1^R$, (i.e., 2 and 3), are obtained in correspondence of the minima on the rows
+of $C_2^R$, (i.e., 0 and -2)  and are related to the components $(2,1)$ and $(3,2)$ of the given matrices $C_1$ and $C_2$.
+%For Player 1, the possible couples of pure strategies Nash equilibria could be
+%$(2,1)$ and $(1,3)$ (corresponding to minima on the columns of $C_1^R$, while considering Player 2 the pure strategies Nash equilibria could be $(1,1)$ and $(2,3)$ %(corresponding to minima on the rows of $C_2^R$). Since there are no common couples, no pure strategies Nash equilibria exist. 
+
+ This will also be shown in part (c) in the wider context of mixed strategies Nash equilibria.
+ 
+ 
+\vskip0.2cm\noindent 
+(c) Consider the reduced game obtained in (a).  The optimization problem associated with Player 1 is
+$$
+	\ip
+	\min\ x^T C_1^R y =  (2x_2+4x_3) y_1 + ( 5x_2 +3x_3) y_2 \\
+	x_2+x_3=1 \\
+	x_2, x_3 \ge 0
+	\fp
+	\equiv
+	\ip
+	\min\ 2(1-2y_1)x_2 + y_1 +3   \\
+	0 \le x_2 \le 1
+	\fp \qquad{(P_1(y_1))}
+$$
+Then, the best response mapping associated with $P_1(y_1)$  is:
+$$
+	B_1(y_1) = 
+	\left\{
+	\begin{array}{cl}
+	    0 & \text{if $y_1 \in [0,1/2]$} \\
+	\text{$[0,1]$} & \text{if $y_1=1/2$} \\
+	    1 & \text{if $y_1 \in (1/2,1]$}	
+	\end{array}
+	\right.
+$$
+Similarly, the optimization problem associated with Player 2 is
+$$
+	\ip
+	\min\ x^T C_2^R y =  x_3y_1 + (4x_2-2x_3)  y_2 \\
+	y_1+y_2=1 \\
+	y_1,y_2 \ge 0
+	\fp
+	\equiv
+	\ip
+	\min\ (3-7x_2)y_1 +6x_2 -2  \\
+	0 \le y_1 \le 1
+	\fp \qquad (P_2(x_2))
+$$
+Then, the best response mapping associated with $P_2(x_2)$  is:
+$$
+	B_2(x_2) = 
+	\left\{
+	\begin{array}{cl}
+	    0 & \text{if $x_2 \in [0,3/7)$} \\
+	\text{$[0,1]$} & \text{if $x_2=3/7$} \\
+	    1 & \text{if $x_2 \in (3/7,1]$}	
+	\end{array}
+	\right.
+$$
+The  couples $( x_2, y_1)$ such that $ x_2\in B_1( y_1)$ and $ y_1\in B_2( x_2)$ are
+\begin{itemize}
+\item   $ x_2=0,  y_1=0$,
+ \item  $ x_2=\frac{3}{7},  y_1=\frac{1}{2}$, 
+\item   $ x_2=1,  y_1=1$,
+\end{itemize}
+ 
+ so that, recalling that $x_1=0$ and $y_3=0$, we have that
+ \begin{itemize}
+\item   $(x_1,x_2,x_3)=(0,0,1), \quad  (y_1,y_2,y_3)=(0,1,0),$
+   is a pure strategies Nash equilibrium;
+ \item  $(x_1,x_2,x_3)=(0,\frac{3}{7},\frac{4}{7}), \quad  (y_1,y_2,y_3)=(\frac{1}{2},\frac{1}{2},0),$
+   is a mixed strategies Nash equilibrium;
+\item   $(x_1,x_2,x_3)=(0,1,0), \quad  (y_1,y_2,y_3)=(1,0,0),$  is a pure strategies Nash equilibrium.
+\end{itemize}
+
+  
+ 
+
+
+
+
+
+
+
+
+
+\smallskip
+\noindent
+
+\fi
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\iflong
+%\newpage
+\phantom{foo}
+\fi
+
+\end{document}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+
+
+\
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%
+
+
+
+
+
+

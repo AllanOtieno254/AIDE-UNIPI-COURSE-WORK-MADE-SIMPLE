@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <style type="text/css">
+        body {
+            font-size:1em;
+            margin:0;
+            padding:0;
+        }
+        h1 {
+            font: bold 2.5em Helvetica, sans-serif;
+            text-align: center;
+            margin:.5em;
+        }
+        ol {
+            color: #ccc;
+            list-style-type: none;
+        }
+        ol li {
+            position: relative;
+            font: bold italic 52px/1.5 Helvetica, Verdana, sans-serif;
+            margin-bottom: 20px;
+        }
+        li p {
+            font: 30px/1.5 Helvetica, sans-serif;
+            padding-left: 70px;
+            color: #555;
+            margin-bottom: 60px;
+        }
+        span {
+            position: absolute;
+        }
+    </style>
+
+    <title>Lab Session 6</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+<H1>Lab Session 6 - Exercises (JInterface)</H1>
+<br>
+
+<ol>
+    <li><span>1</span><p>Use of library JInterface for Java <--> Erlang interaction.<br>
+        Write a Java program to implement a node that, in a dedicated mailbox,
+        waits for incoming messages from an Erlang node of the form
+        <code>{&lt;senderPID&gt;, "MyName"}</code> and replies back with the string
+        "Hi " + name + " from the Java node!".<br>
+        Proceed with the following steps:<br>
+
+        - Setup a Java node (instance of <code>OtpErlangNode</code>)<br>
+        - Create a mailbox for it<br>
+        - In a loop: receive a message, get the content, prepare the reply,
+        send back the reply .<br>
+
+        Eventually, add the possibility to terminate the Java program
+        by sending it an Erlang message with the atom <code>stop</code>.
+
+        <!--<br><br>Refer to the template file provided (JavaErlSayHiServerTemplate).-->
+
+    </p>
+    </li>
+
+    <li><span>2</span><p>Write a Java program able to interact, in the client role,
+        with the "Averaging server" developed in Erlang as per exercise 2 of Lab Session 3.<br>
+        The request format for the request message is <code>{&lt;clientDID&gt;, MsgID, Number}</code>
+        - the Erlang type for <code>MsgID</code> must be "Reference".
+
+        <!-- <br><br>Refer to the template file provided (JavaErlAvgClientTemplate).-->
+
+    </p>
+    </li>
+
+    <li><span>*</span><p><b>NOTE:</b> make sure that the version of the JInterface class matches the one of the other Erlang client/server nodes.</p>
+    <p>The <code>OtpErlang.jar</code> file (it has no dependencies) can be found directly within the installed
+        Erlang distribution, in the filesystem position &lt;ERLANG_INSTALL_DIR&gt;/erlx.x.x/lib/jinterface-1.x/priv
+        (or similar, depending on the platform and/or version).<br>
+        The file for Erlang/OTP 28 [erts-16.1.1] is provided in the folder for this lab session.
+        The Jinterface documentation is available <a href="https://www.erlang.org/docs/28/apps/jinterface/jinterface_users_guide.html">here</a>.
+</ol>
+
+
+</body>
+</html>

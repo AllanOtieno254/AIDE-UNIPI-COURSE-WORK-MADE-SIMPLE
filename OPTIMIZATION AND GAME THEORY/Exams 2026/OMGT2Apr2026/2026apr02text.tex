@@ -1,0 +1,214 @@
+\documentclass[a4paper]{report}
+\usepackage{graphics}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+\usepackage[shortlabels]{enumitem}
+
+%\usepackage{tikz}
+%\usepackage{graphicx}
+%\usepackage{pstricks, pst-node, pst-plot, pst-coil}
+\setlength{\oddsidemargin}{-2cm}
+\setlength{\textwidth}{19.5cm}
+\setlength{\textheight}{27cm}
+\setlength{\topmargin}{-2.20cm}
+%\setlength{\headheight}{-0.0cm}
+
+
+
+%%%%%%
+
+
+\pagestyle{myheadings}
+\markright{\textbf{Optimization Methods \& Game Theory (AY 2025/26)}
+           \hspace{2cm} $4^{th}$ Call -- 2026/04/02}
+
+
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\ps}[2]{\langle \, {#1} \,,\, {#2} \, \rangle }
+\newcommand{\abs}[1]{| \, {#1} \, |}
+\newcommand{\norm}[1]{\| \, {#1} \, \|}
+\newcommand{\sign}[1]{\mbox{sign}( \, {#1} \, )}
+\newcommand{\funcd}[3]{{#1}( \, {#2} \,,\, {#3} \, )}
+\newcommand{\ball}[2]{\mathcal{B}( \, {#1} \,,\, {#2} \, )}
+\newcommand{\ballp}[3]{\mathcal{B}_{#1}( \, {#2} \,,\, {#3} \, )}
+
+\newcommand{\ip}{\left\{\begin{array}{l}}
+\newcommand{\fp}{\end{array}\right.}
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+\newif\ifsol
+% comment out next line for no solution
+\global\soltrue
+
+\newif\iflong
+
+\ifsol
+ % do not comment out next line!
+ \global\longtrue
+\else
+ % comment out next line for short version
+ %\global\longtrue
+\fi
+
+%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+\begin{document}
+
+\ifsol
+\else
+\iflong
+\noindent
+%{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Matricola:}}
+
+\vskip0.2cm
+
+\fi
+\fi
+
+{\textbf{Name: \hspace{5cm} Surname: \hspace{6.5cm} Roll number:}}
+
+\vskip0.3cm
+\bigskip
+
+\paragraph{1)} Consider the constrained optimization problem (P)
+$$\begin{cases} \min \ x_1^2 +x_2^2 -\log(2x_1+x_2)  \cr
+2x_1 +3x_2 \le 6 \cr
+-2x_1-x_2 \le -2 \cr
+-x_2 \le 0 \cr
+x\in\R^2\cr 
+\end{cases} 
+$$ 
+%
+%\smallskip
+\begin{enumerate}[(a)]
+\item Prove that (P) admits a unique global optimal solution;
+ \item Apply the penalty method with starting point $x^0=(1,1)$, $\eps^0=5$, $\tau =0.2$ and using $\max_{i=1,2,3} g_i(x) < 10^{-6}$ as stopping criterion, where $g_i$ denotes the i-th constraint. 
+How many iterations are needed by the algorithm? Write the vector $x$ and the value $\max_{i=1,2,3} g_i(x)$ found at the last three iterations. 
+ %
+ \item Is the obtained solution a global minimum of the given problem? Justify the answer.
+\end{enumerate}
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%
+
+ \paragraph{2)} Consider a clustering problem  for the following  set of 18 patterns given by the columns of the matrix:
+{\small
+$$D=\left( \begin{array}{rrrrrrrrrrrrrrrrrrrr}
+  12  &    7   &  2   &   4 &   3   &   10   &  4  & 3.7 & 3.5  & 4 &1.8 & 2.4 &2.6& 6 & 5 & 7.5  & 8 & 6  \cr
+  9     &  6        &  7  &  8    & 6    & 9   & 6  &  5  & 7.8 & 5.7 & 6.5 & 6.2 & 7.2 & 8 & 7 &7 &4& 3  \cr     
+  \end{array}\right) $$     
+       
+       
+    }
+
+
+
+ 
+\begin{enumerate}[(a)]
+ \item Write the optimization model  with $2$-norm and $k=3$ clusters; 
+ %
+ \item Solve the  problem using the $k$-means algorithm with $k=3$ and starting from centroids $x^1=(6,4), x^2=(6,3), x^3=(1,5)$. Write explicitly the vector of the obtained centroids and the  value of the objective function;
+ %
+ \item Solve the  problem using the $k$-means algorithm with $k=3$ and starting from centroids $x^1=(5,5), x^2=(5,8), x^3=(3,6)$. Write explicitly the vector of the obtained centroids, the  value of the objective function and the clusters;
+ 
+ \item Is any of the solutions found at points (b) and (c) a global optimum? Justify the answer. 
+ 
+ 
+\end{enumerate}
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%
+\paragraph{3)} Consider the following  multiobjective optimization problem ($P$):
+$$
+	\ip
+	\min\ (  -x_1 + x_2, \ x_1+x_2^2 ) \\[2mm]
+	 x_1^2 -1 \le 0 \\
+	 x\in\R^2
+	\fp
+$$
+\begin{enumerate}[(a)]
+\item Is the given problem ($P$) convex?
+ \item Prove that ($P$) admits a  Pareto  minimum point.
+ %
+ \item Find a suitable subset of  Pareto minima by means of the scalarization method.
+ \item Does (P) admit any ideal minimum?
+\end{enumerate}
+
+
+
+
+\vskip0.2cm
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%
+
+\vskip0.2cm
+
+\paragraph{4)} 
+
+Consider the following matrix game:
+$$
+	C = \left(
+	\begin{array}{rrrr}
+	-1&2 & 1 & 2 \\
+	0 & 3 &3 & 1\\ 
+	1&1 & 2 &0 \\
+	\end{array}
+	\right)
+	$$
+\begin{enumerate}[(a)]
+\item Find the strictly dominated strategies, if any, and reduce the cost matrix accordingly.
+ \item Find  the set of pure strategies Nash equilibria, if any. 
+       Alternatively, show that no pure strategies Nash equilibrium exists.
+ %
+ \item Find a mixed strategies Nash equilibrium and the related optimal cost of each player.
+ \item Is the set of mixed strategies Nash equilibria finite? Justify the answer.
+ %Is $\hat x=(0,\frac{3}{4}, \frac{1}{4})$, $\hat y=(0,0,0,1)$ a mixed strategies Nash equilibrium? Justify the answer.
+\end{enumerate}
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%
+
+
+
+\end{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+
+
+
+
+
